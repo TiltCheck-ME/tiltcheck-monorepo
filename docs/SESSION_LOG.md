@@ -1,6 +1,13 @@
-<!-- © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-19 -->
+<!-- © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-30 -->
 
 # Session Log
+
+## 2026-11-30 — fix(game-arena): lobby create starts a real DA&D table
+
+- The lobby form posts `gameType: degens-against-decency`. `GameManager.createGame` only called `@tiltcheck/dad` when the type was `dad`, so Create Game stored an empty lobby and the table page received a null state.
+- `normalizeLobbyGameType` maps that public label to `dad` before the module starts. Poker still throws. Snapshots saved with the public label are coerced back to `dad` on restore.
+- Lobby labels render `dad` as Degens Against Decency. A missing table state says the table did not load instead of dying on a null type.
+- New pages for cards and poker stay off this change. The create path had to work first.
 
 ## 2026-11-19 — feat(extension): opt-in anonymous beta counts, Send feedback, beta install guide (draft PR, feat/beta-telemetry)
 - New `beta-telemetry.ts`: OFF by default; Settings > Beta toggle opts in. Fixed counters only (install, nudge_shown, break_taken, keep_win_hold, cash_out; ask_question and protection_turned_off reserved, not wired). No ids, wallet, username, URL, casino or amounts; payload is { schema, version, day, counts }. Opting out deletes local counts.
