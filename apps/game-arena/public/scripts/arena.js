@@ -266,7 +266,7 @@ class ArenaManager {
       return `
         <div class="game-item ${game.status} ${isFull ? 'full' : ''} ${isLive ? 'live' : ''}" 
              data-game-id="${game.id}">
-          ${isLive ? '<div class="live-badge">🔴 LIVE</div>' : ''}
+          ${isLive ? '<div class="live-badge">LIVE</div>' : ''}
           <div class="game-type">${this.formatGameType(game.type)}</div>
           <div class="game-players">
             <span class="player-status-badge ${isLive ? 'in-game' : 'active'}">

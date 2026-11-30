@@ -103,7 +103,7 @@ class GameManager {
       note.style.color = 'var(--brand-teal)';
       note.style.textAlign = 'center';
       note.style.marginTop = '10px';
-      note.textContent = '👁️ You are watching this game as a spectator';
+      note.textContent = 'You are watching this game as a spectator';
       gameActions.appendChild(note);
     }
   }

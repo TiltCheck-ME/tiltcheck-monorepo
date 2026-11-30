@@ -2,6 +2,12 @@
 
 # Session Log
 
+## 2026-11-30 — fix(web): /tools/degens-arena reaches the lobby, Play Anywhere is gone
+
+- Middleware was 307ing `/tools/degens-arena` home before the next.config redirect could run. The path now stays, then redirects to `/arena`. `/arena` stays too, so the existing rewrite can reach the game arena lobby.
+- Removed the lobby "Upgrade: Play Anywhere $4.99" link. That purchase page is gone.
+- Stripped the live-badge and spectator emoji from the arena scripts the brand check scans.
+
 ## 2026-11-30 — fix(game-arena): lobby create starts a real DA&D table
 
 - The lobby form posts `gameType: degens-against-decency`. `GameManager.createGame` only called `@tiltcheck/dad` when the type was `dad`, so Create Game stored an empty lobby and the table page received a null state.

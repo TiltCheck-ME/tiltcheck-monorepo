@@ -1,4 +1,4 @@
-<!-- © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-06-17 -->
+<!-- © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-30 -->
 
 # TiltCheck Web Sitemap — v1 + MVP
 
@@ -67,7 +67,7 @@ This document maps user-facing pages across **v1** (`TiltCheck-ME/tiltcheck-mono
 | `/tools/auto-vault/share` | Yes | Share helper |
 | `/tools/buddy-system` | Yes | Buddy accountability |
 | `/tools/collectclock` | Yes | CollectClock audit |
-| `/tools/degens-arena` | Yes | Degen Arena |
+| `/tools/degens-arena` | No | Redirects to `/arena`, the game lobby |
 | `/tools/domain-verifier` | Yes | Domain checker |
 | `/tools/geo-laws` | Yes | Geo law reference |
 | `/tools/house-edge-scanner` | Yes | House edge |
