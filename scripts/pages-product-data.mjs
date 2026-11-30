@@ -261,4 +261,11 @@ export const TOOL_REGISTRY = [
     description: 'Keep TiltCheck 100% free with an optional SOL tip.',
     status: 'live',
   },
+  {
+    href: 'https://arena.tiltcheck.me/arena',
+    label: 'DEGENS ARENA',
+    title: 'Degens Against Decency',
+    description: 'The live card table. A second player is required. Poker rooms do not launch. Trivia stays on Touch Grass.',
+    status: 'beta',
+  },
 ];

@@ -1,4 +1,4 @@
-// © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-07-18
+// © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-30
 
 import { rm } from 'node:fs/promises';
 import path from 'node:path';
@@ -16,7 +16,7 @@ describe('triviaManager', () => {
     vi.setSystemTime(new Date('2026-04-18T00:00:00.000Z'));
     vi.spyOn(Math, 'random').mockReturnValue(0.999999);
     vi.spyOn(eventRouter, 'publish').mockImplementation(() => undefined);
-    await triviaManager.initialize({ stateFilePath: TEST_STATE_FILE });
+    await triviaManager.initialize({ stateFilePath: TEST_STATE_FILE, fileOnly: true });
   });
 
   afterEach(async () => {
@@ -183,12 +183,15 @@ describe('triviaManager', () => {
       message: 'Answer accepted.',
     });
 
-    // Flush async revealRound (persist + nested next-round timer) the same way as other suite cases.
+    // Advance only the reveal window. runAllTimersAsync also starts the next round,
+    // and a second persist that throws rolls the elimination back to false.
     await vi.advanceTimersByTimeAsync(20_000);
-    await vi.runAllTimersAsync();
-
-    const eliminatedState = triviaManager.getLiveState();
-    expect(eliminatedState?.players.find((player) => player.userId === 'user-1')?.eliminated).toBe(true);
+    let eliminated = false;
+    for (let attempt = 0; attempt < 5 && !eliminated; attempt += 1) {
+      await vi.advanceTimersByTimeAsync(0);
+      eliminated = triviaManager.getLiveState()?.players.find((player) => player.userId === 'user-1')?.eliminated === true;
+    }
+    expect(eliminated).toBe(true);
 
     await expect(triviaManager.processBuyBack('user-1', game!.gameId)).resolves.toEqual({
       success: true,

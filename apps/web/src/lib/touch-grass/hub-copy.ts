@@ -12,6 +12,8 @@ export const TOUCH_GRASS_HUB = {
   lockHint: 'This is Touch Grass, the games. The wallet timer is Cooldown.',
   liveTable: 'The live card table is Degens Arena. This pane is practice.',
   liveTableHref: '/arena',
+  cardsExplainer: 'How a round works',
+  cardsHref: '/touch-grass/cards',
   idleSoon: 'No drop running. Play a practice table or wait. soon™',
   triviaPane: 'Live Trivia',
   dadPane: 'Degens Against Decency',

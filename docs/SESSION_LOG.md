@@ -2,6 +2,12 @@
 
 # Session Log
 
+## 2026-11-30 — fix(pages): Degens Arena on the live tools list, card explainer, stable buy-back test
+
+- GitHub Pages builds `/tools/` from `scripts/pages-product-data.mjs`. That list now links Degens Arena at `https://arena.tiltcheck.me/arena`. A relative `/arena` would render as a missing Pages folder.
+- `/touch-grass/cards` explains a Degens Against Decency round and sends the player to the lobby. The games hub links it. `apps/game-arena/public/cards.html` is the same explainer on the arena host.
+- Trivia unit tests that pass a state file can set `fileOnly` so a Redis client cannot roll a reveal back. The buy-back test advances the reveal window only.
+
 ## 2026-11-30 — fix(web): Touch Grass is the games hub, Degens Arena is one door
 
 - Nav Touch Grass goes to `/touch-grass`. The wallet timer is Cooldown (`/cooldown`), including the page title, homepage copy, and the tools index.

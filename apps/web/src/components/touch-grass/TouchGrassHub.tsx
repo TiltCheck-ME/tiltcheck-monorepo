@@ -128,6 +128,10 @@ export default function TouchGrassHub({ mode }: { mode: TouchGrassMode }) {
               <Link href={TOUCH_GRASS_HUB.liveTableHref} className="text-[#17c3b2] hover:underline">
                 Open Degens Arena
               </Link>
+              {' · '}
+              <Link href={TOUCH_GRASS_HUB.cardsHref} className="text-[#17c3b2] hover:underline">
+                {TOUCH_GRASS_HUB.cardsExplainer}
+              </Link>
             </p>
             <iframe
               src={dadSrc}
