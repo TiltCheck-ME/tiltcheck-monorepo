@@ -1,6 +1,13 @@
-<!-- © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-19 -->
+<!-- © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-30 -->
 
 # Session Log
+
+## 2026-11-30 — fix(pages): tighter homepage rhythm and clearer tool jobs
+
+- GitHub Pages homepage (`scripts/pages-product-data.mjs`, `scripts/convert-markdown.js`, `scripts/pages-assets/styles/base.css`). Same routes. Same non-custodial line. Same 1-800-GAMBLER / NCPG notice.
+- TimeCheck is the session timer and stop-loss. RealityCheck is the 24-hour to 30-day cashier lock. The roll check still takes seed and nonce, then says yes or no. The computer blurb names the extension brakes and points at What's in it.
+- Each card has one primary action. The cashier lock stays as the quieter second link. Footer columns are Tools and Scanners, Extension, Community and Support, and Responsible Play and Disclaimers.
+- A three-step How it works strip sits under the hero. RTP Scanner, House Edge Scanner, and Win Skim have their own row. Browser tools need no account. Feedback is the Discord or the dashboard after sign-in.
 
 ## 2026-11-19 — feat(extension): opt-in anonymous beta counts, Send feedback, beta install guide (draft PR, feat/beta-telemetry)
 - New `beta-telemetry.ts`: OFF by default; Settings > Beta toggle opts in. Fixed counters only (install, nudge_shown, break_taken, keep_win_hold, cash_out; ask_question and protection_turned_off reserved, not wired). No ids, wallet, username, URL, casino or amounts; payload is { schema, version, day, counts }. Opting out deletes local counts.
