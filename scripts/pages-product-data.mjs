@@ -1,4 +1,4 @@
-/* © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-13 */
+/* © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-30 */
 
 export const SITE_URL = 'https://tiltcheck.me';
 export const API_URL = 'https://collectclock-api.j-chapman7.workers.dev';
@@ -145,7 +145,7 @@ export const EXTENSION_SIGNALS = [
     body: 'Skims a configurable percentage of heater wins straight into your vault before you give it back.',
   },
   {
-    title: 'RealityCheck (Touch Grass)',
+    title: 'RealityCheck (Cooldown)',
     body: 'Locks cashier and spin buttons for 24 hours, 3, 7 or 30 days when you need a hard reset.',
   },
 ];

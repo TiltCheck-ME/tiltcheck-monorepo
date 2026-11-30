@@ -2,6 +2,12 @@
 
 # Session Log
 
+## 2026-11-30 — fix(web): Touch Grass is the games hub, Degens Arena is one door
+
+- Nav Touch Grass goes to `/touch-grass`. The wallet timer is Cooldown (`/cooldown`), including the page title, homepage copy, and the tools index.
+- Degens Arena links point at `/arena`. Trivia stays a Touch Grass practice pane. `/tools`, `/ask`, `/docs`, `/operators`, `/site-map`, and `/legal/limit` render instead of 307ing home.
+- A one-player DA&D table refuses to start with "A second player is required." The waiting room says that. Poker stays disabled.
+
 ## 2026-11-30 — fix(web): /tools/degens-arena reaches the lobby, Play Anywhere is gone
 
 - Middleware was 307ing `/tools/degens-arena` home before the next.config redirect could run. The path now stays, then redirects to `/arena`. `/arena` stays too, so the existing rewrite can reach the game arena lobby.
