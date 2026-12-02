@@ -1,6 +1,6 @@
 # TiltCheck — Full Ecosystem Training Manual
 
-© 2024–2026 TiltCheck Ecosystem. All Rights Reserved.
+© 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-30.
 
 ---
 
@@ -666,7 +666,7 @@ All at `apps/web/src/app/tools/`. Each is a Next.js page.
 | **CollectClock** | `/tools/collectclock` | Bonus cooldown timers | Partial (client + `/bonuses`) |
 | **AutoVault** | `/tools/auto-vault` | Vault management | Dashboard redirect |
 | **Buddy System** | `/tools/buddy-system` | Safety buddy dashboard | Dashboard redirect |
-| **Degens Arena** | `/tools/degens-arena` | TriviaDrop arena explainer | Static |
+| **Degens Arena** | `/tools/degens-arena` | Redirects to the game arena lobby at `/arena` | Arena service |
 | **JustTheTip** | `/tools/justthetip` | Tipping system info | Yes (`/tip/*`) |
 | **Geo Laws** | `/tools/geo-laws` | Gambling legality by region | No (static data) |
 | **Tarot Flip** | `/tools/tarot-flip-comparison` | Tarot flip mechanic comparison | No (`@tiltcheck/shared`) |

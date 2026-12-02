@@ -1,4 +1,4 @@
-// © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-10-28
+// © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-30
 /**
  * TypeScript type definitions for Game Arena
  */
@@ -58,7 +58,8 @@ export interface GameLobbyInfo {
 }
 
 export interface CreateGameRequest {
-  gameType: GameType;
+  /** `dad` or the public lobby label `degens-against-decency`. Poker is rejected. */
+  gameType: GameType | 'degens-against-decency';
   maxPlayers?: number;
   isPrivate?: boolean;
 }

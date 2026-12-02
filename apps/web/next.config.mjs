@@ -1,4 +1,4 @@
-// © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-10-13
+// © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-30
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -72,13 +72,19 @@ const nextConfig = {
       },
       {
         source: '/tools/degens-arena',
-        destination: '/touch-grass/trivia',
+        destination: '/arena',
         permanent: false,
       },
     ];
   },
   async rewrites() {
     return [
+      {
+        source: '/arena',
+        destination: process.env.NODE_ENV === 'production'
+          ? 'https://arena.tiltcheck.me/arena'
+          : 'http://localhost:3010/arena',
+      },
       {
         source: '/arena/:path*',
         destination: process.env.NODE_ENV === 'production'

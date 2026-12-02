@@ -1,4 +1,4 @@
-<!-- © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-30 -->
+<!-- © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-12-02 -->
 
 # Session Log
 
@@ -8,6 +8,19 @@
 - TimeCheck is the session timer and stop-loss. RealityCheck is the 24-hour to 30-day cashier lock. The roll check still takes seed and nonce, then says yes or no. The computer blurb names the extension brakes and points at What's in it.
 - Each card has one primary action. The cashier lock stays as the quieter second link. Footer columns are Tools and Scanners, Extension, Community and Support, and Responsible Play and Disclaimers.
 - A three-step How it works strip sits under the hero. RTP Scanner, House Edge Scanner, and Win Skim have their own row. Browser tools need no account. Feedback is the Discord or the dashboard after sign-in.
+
+## 2026-11-30 — fix(web): /tools/degens-arena reaches the lobby, Play Anywhere is gone
+
+- Middleware was 307ing `/tools/degens-arena` home before the next.config redirect could run. The path now stays, then redirects to `/arena`. `/arena` stays too, so the existing rewrite can reach the game arena lobby.
+- Removed the lobby "Upgrade: Play Anywhere $4.99" link. That purchase page is gone.
+- Stripped the live-badge and spectator emoji from the arena scripts the brand check scans.
+
+## 2026-11-30 — fix(game-arena): lobby create starts a real DA&D table
+
+- The lobby form posts `gameType: degens-against-decency`. `GameManager.createGame` only called `@tiltcheck/dad` when the type was `dad`, so Create Game stored an empty lobby and the table page received a null state.
+- `normalizeLobbyGameType` maps that public label to `dad` before the module starts. Poker still throws. Snapshots saved with the public label are coerced back to `dad` on restore.
+- Lobby labels render `dad` as Degens Against Decency. A missing table state says the table did not load instead of dying on a null type.
+- New pages for cards and poker stay off this change. The create path had to work first.
 
 ## 2026-11-19 — feat(extension): opt-in anonymous beta counts, Send feedback, beta install guide (draft PR, feat/beta-telemetry)
 - New `beta-telemetry.ts`: OFF by default; Settings > Beta toggle opts in. Fixed counters only (install, nudge_shown, break_taken, keep_win_hold, cash_out; ask_question and protection_turned_off reserved, not wired). No ids, wallet, username, URL, casino or amounts; payload is { schema, version, day, counts }. Opting out deletes local counts.
