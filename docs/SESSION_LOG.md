@@ -5,6 +5,7 @@
 ## 2026-12-02 — merge main: homepage rhythm kept, Degens Arena door kept
 
 - Brought `main` (#772) into this branch. Homepage flow, scanner row, and tool-job copy stay. Degens Arena on the Pages tools list stays at `https://arena.tiltcheck.me/arena`. RealityCheck stays named Cooldown.
+- Merged the lobby parent after it took the same main commit. Lobby create notes stay. That parent branch is unchanged.
 
 ## 2026-11-30 — fix(pages): tighter homepage rhythm and clearer tool jobs
 
