@@ -1,6 +1,6 @@
-// © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-13
+// © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-30
 /**
- * © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-08
+ * © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-30
  *
  * GitHub Pages site builder for TiltCheck.
  * - `/` is the brakes homepage
@@ -33,7 +33,9 @@ import {
   SITE_DOPAMINE,
   SITE_LEDE,
   HOME_CTA,
+  HOME_FLOW,
   HOME_DOES,
+  HOME_SCANS,
   HOME_GET,
   HOME_FINE_PRINT,
   SITE_ONE_LINER,
@@ -231,21 +233,41 @@ function navHtml(depth, current) {
 function footerHtml(depth) {
   return `<footer class="site-footer">
   <nav class="site-footer__more" aria-label="More tools">
-    <div class="site-footer__links">
-      <a href="${dirHref(depth, 'tools')}">All tools</a>
-      <a href="${dirHref(depth, 'gate')}">TimeCheck</a>
-      <a href="${dirHref(depth, 'cooldown')}">RealityCheck</a>
-      <a href="${dirHref(depth, 'casinos')}">TrustCheck</a>
-      <a href="${dirHref(depth, 'verify')}">Fairness Verifier</a>
-      <a href="${dirHref(depth, 'rtp-scanner')}">RTP Scanner</a>
-      <a href="${dirHref(depth, 'house-edge-scanner')}">House Edge Scanner</a>
-      <a href="${dirHref(depth, 'wincheck')}">Win Skim</a>
-      <a href="${href(depth, 'extension.html')}">Extension</a>
-      <a href="${DISCORD_INVITE_URL}" target="_blank" rel="noopener noreferrer">Discord server</a>
-      <a href="${dirHref(depth, 'login')}" data-tc-footer-auth data-signed-in-href="${dirHref(depth, 'dashboard')}" data-signed-in-text="Your dashboard">Discord Sign In</a>
-      <a href="${dirHref(depth, 'tip')}">Tip Jar</a>
-      <a href="${KOFI_URL}" target="_blank" rel="noopener noreferrer">Tip on Ko-fi</a>
-      <a href="${dirHref(depth, 'privacy')}">Privacy</a>
+    <div class="site-footer__groups">
+      <div class="site-footer__group">
+        <p class="site-footer__more-label">Tools and Scanners</p>
+        <div class="site-footer__links">
+          <a href="${dirHref(depth, 'tools')}">All tools</a>
+          <a href="${dirHref(depth, 'gate')}">TimeCheck</a>
+          <a href="${dirHref(depth, 'cooldown')}">RealityCheck</a>
+          <a href="${dirHref(depth, 'casinos')}">TrustCheck</a>
+          <a href="${dirHref(depth, 'verify')}">Fairness Verifier</a>
+          <a href="${dirHref(depth, 'rtp-scanner')}">RTP Scanner</a>
+          <a href="${dirHref(depth, 'house-edge-scanner')}">House Edge Scanner</a>
+          <a href="${dirHref(depth, 'wincheck')}">Win Skim</a>
+        </div>
+      </div>
+      <div class="site-footer__group">
+        <p class="site-footer__more-label">Extension</p>
+        <div class="site-footer__links">
+          <a href="${href(depth, 'extension.html')}">Extension</a>
+        </div>
+      </div>
+      <div class="site-footer__group">
+        <p class="site-footer__more-label">Community and Support</p>
+        <div class="site-footer__links">
+          <a href="${DISCORD_INVITE_URL}" target="_blank" rel="noopener noreferrer">Discord server</a>
+          <a href="${dirHref(depth, 'login')}" data-tc-footer-auth data-signed-in-href="${dirHref(depth, 'dashboard')}" data-signed-in-text="Your dashboard">Discord Sign In</a>
+          <a href="${dirHref(depth, 'tip')}">Tip Jar</a>
+          <a href="${KOFI_URL}" target="_blank" rel="noopener noreferrer">Tip on Ko-fi</a>
+        </div>
+      </div>
+      <div class="site-footer__group">
+        <p class="site-footer__more-label">Responsible Play and Disclaimers</p>
+        <div class="site-footer__links">
+          <a href="${dirHref(depth, 'privacy')}">Privacy</a>
+        </div>
+      </div>
     </div>
   </nav>
   <p class="rg-disclaimer">TiltCheck is not a casino and not a bank. This is not financial advice. If gambling has stopped being fun, call <strong>1-800-GAMBLER</strong> or visit <a href="https://www.ncpg.org" target="_blank" rel="noopener noreferrer">NCPG.org</a>.</p>
@@ -545,25 +567,49 @@ function homeLinkHtml(link, cls) {
   return `<a class="${cls}" href="${escapeHtml(target)}"${ext}>${escapeHtml(link.label)}</a>`;
 }
 
+const HOME_DESK_MARK = `<svg class="home-get__mark" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></svg>`;
+const HOME_PHONE_MARK = `<svg class="home-get__mark" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg>`;
+
 function buildRootLanding() {
+  const flow = HOME_FLOW.map((step, index) => {
+    const title = step.href
+      ? `<a class="home-flow__title" href="${escapeHtml(step.href)}">${escapeHtml(step.title)}</a>`
+      : `<p class="home-flow__title">${escapeHtml(step.title)}</p>`;
+    return `<li class="home-flow__item">
+  <span class="home-flow__n">${String(index + 1).padStart(2, '0')}</span>
+  ${title}
+  <p class="home-flow__body">${escapeHtml(step.body)}</p>
+</li>`;
+  }).join('\n');
+  const scans = HOME_SCANS.map(
+    (item) => `<li class="home-scan__item">
+  <h3 class="home-scan__title">${escapeHtml(item.title)}</h3>
+  <p class="home-scan__body">${escapeHtml(item.body)}</p>
+  <p class="home-scan__link">${homeLinkHtml({ label: item.label, href: item.href }, 'home-link')}</p>
+</li>`,
+  ).join('\n');
   const does = HOME_DOES.map(
     (item) => `<li class="home-does__item">
   <h3 class="home-does__title">${escapeHtml(item.title)}</h3>
   <p class="home-does__body">${escapeHtml(item.body)}</p>
-  <p class="home-does__links">${item.links.map((l) => homeLinkHtml(l, 'home-link')).join('')}</p>
+  <p class="home-does__links">${item.links.map((l) => homeLinkHtml(l, l.quiet ? 'home-link home-link--quiet' : 'home-link')).join('')}</p>
 </li>`,
   ).join('\n');
-  const get = HOME_GET.map(
-    (row) => `<li class="home-get__row">
-  <h3 class="home-get__where">${escapeHtml(row.where)}</h3>
+  const get = HOME_GET.map((row) => {
+    const desk = row.cta === 'zip';
+    return `<li class="home-get__row home-get__row--${desk ? 'desk' : 'phone'}">
+  <div class="home-get__head">
+    ${desk ? HOME_DESK_MARK : HOME_PHONE_MARK}
+    <h3 class="home-get__where">${escapeHtml(row.where)}</h3>
+  </div>
   <p class="home-get__body">${escapeHtml(row.body)}</p>
   ${row.note ? `<p class="home-get__note">${escapeHtml(row.note)}</p>` : ''}
   <div class="home-get__actions">
-    ${row.cta === 'zip' ? zipCtaHtml() : ''}
-    ${homeLinkHtml(row.link, 'home-link')}
+    ${desk ? zipCtaHtml() : ''}
+    ${homeLinkHtml(row.link, desk ? 'home-link home-link--side' : 'home-link home-link--go')}
   </div>
-</li>`,
-  ).join('\n');
+</li>`;
+  }).join('\n');
 
   const content = `<main class="landing-page home">
   <section class="home-hero" aria-label="TiltCheck">
@@ -572,15 +618,24 @@ function buildRootLanding() {
     <p class="home-hero__lede">${escapeHtml(SITE_LEDE)}</p>
     <a class="btn btn-primary home-hero__cta" href="${escapeHtml(HOME_CTA.href)}">${escapeHtml(HOME_CTA.label)}</a>
   </section>
+  <section class="home-section home-flow-wrap" aria-labelledby="home-flow-title">
+    <h2 class="home-flow__heading" id="home-flow-title">How it works</h2>
+    <ol class="home-flow">${flow}</ol>
+  </section>
   <section class="home-section" aria-labelledby="home-does-title">
     <h2 class="home-section__title" id="home-does-title">What it does</h2>
     <ul class="home-does">${does}</ul>
   </section>
+  <section class="home-section" aria-labelledby="home-scan-title">
+    <h2 class="home-section__title" id="home-scan-title">The scanners</h2>
+    <ul class="home-scan">${scans}</ul>
+  </section>
   <section class="home-section" id="get" aria-labelledby="home-get-title">
     <h2 class="home-section__title" id="home-get-title">How to get it</h2>
+    <p class="home-setup">Browser tools need no account. On a computer, <a href="downloads/tiltcheck-extension.zip" download>download the extension</a>. On a phone, add <a href="gate/">TimeCheck</a> to your home screen. Missing a tool, or a line is off? Say it in the <a href="${DISCORD_INVITE_URL}" target="_blank" rel="noopener noreferrer">Discord</a>, or on your <a href="dashboard/">dashboard</a> after you sign in.</p>
     <ul class="home-get">${get}</ul>
-    <p class="home-fine">${escapeHtml(HOME_FINE_PRINT)}</p>
   </section>
+  <p class="home-fine home-trust">${escapeHtml(HOME_FINE_PRINT)}</p>
 </main>`;
 
   return shell({
