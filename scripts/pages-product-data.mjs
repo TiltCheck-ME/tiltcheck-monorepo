@@ -38,6 +38,44 @@ export const TERTIARY_LINK = {
 // Homepage: one hero CTA, then what it does (each thing said once), then how to get it.
 export const HOME_CTA = { label: 'Get it free', href: '#get' };
 
+export const HOME_FLOW = [
+  {
+    title: 'Check the casino',
+    body: 'Grades, RTP, and house edge before you deposit.',
+    href: 'casinos/',
+  },
+  {
+    title: 'Set the brakes',
+    body: 'Extension on a computer. TimeCheck on your phone.',
+    href: '#get',
+  },
+  {
+    title: 'Play on your terms',
+    body: 'Timer, lock, or neither. You pick before the session starts.',
+  },
+];
+
+export const HOME_SCANS = [
+  {
+    title: 'RTP Scanner',
+    body: 'Catch a casino running a lower RTP configuration than the one they show.',
+    href: 'rtp-scanner/',
+    label: 'Open RTP Scanner',
+  },
+  {
+    title: 'House Edge Scanner',
+    body: 'What chasing a VIP tier actually costs in expected loss.',
+    href: 'house-edge-scanner/',
+    label: 'Open House Edge Scanner',
+  },
+  {
+    title: 'Win Skim',
+    body: 'Skim a cut of a heater into your casino vault before you give it back.',
+    href: 'wincheck/',
+    label: 'Open Win Skim',
+  },
+];
+
 export const HOME_DOES = [
   {
     title: 'Check a casino pays',
@@ -46,15 +84,15 @@ export const HOME_DOES = [
   },
   {
     title: 'Verify your rolls',
-    body: 'Paste the server seed, client seed and nonce. See if that dice, crash or plinko result adds up.',
+    body: 'Paste the server seed, client seed, and nonce. You get a plain yes or no: that dice, crash, or plinko result matches the math, or it does not.',
     links: [{ label: 'Verify a roll', href: 'tools/verify/' }],
   },
   {
     title: 'Take a break',
-    body: 'Set a session timer and a stop-loss before you start, or lock yourself out of the cashier for 24 hours up to 30 days.',
+    body: 'TimeCheck is the session timer and stop-loss you set before you start. RealityCheck is the cashier lock, from 24 hours to 30 days.',
     links: [
-      { label: 'TimeCheck', href: 'gate/' },
-      { label: 'RealityCheck', href: 'cooldown/' },
+      { label: 'TimeCheck: session timer', href: 'gate/' },
+      { label: 'RealityCheck: cashier lock', href: 'cooldown/', quiet: true },
     ],
   },
   {
@@ -67,7 +105,7 @@ export const HOME_DOES = [
 export const HOME_GET = [
   {
     where: 'On a computer',
-    body: 'The extension works on the casino tab: a 2-second pause between spins, a Nope List for the games that rinse you, a heads-up when a slot opens at a big bet, and the rest.',
+    body: 'On the casino tab: a 2-second pause between spins, a Nope List for the games that rinse you, a heads-up when a slot opens on a big bet, and Keep the Win so a pending cashout cannot be cancelled. The full list is on What\'s in it.',
     note: 'Desktop Chrome, Brave or Edge.',
     cta: 'zip',
     link: { label: "What's in it", href: 'extension.html' },

@@ -1,6 +1,17 @@
-<!-- © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-30 -->
+<!-- © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-12-02 -->
 
 # Session Log
+
+## 2026-12-02 — merge main: homepage rhythm kept, Degens Arena door kept
+
+- Brought `main` (#772) into this branch. Homepage flow, scanner row, and tool-job copy stay. Degens Arena on the Pages tools list stays at `https://arena.tiltcheck.me/arena`. RealityCheck stays named Cooldown.
+
+## 2026-11-30 — fix(pages): tighter homepage rhythm and clearer tool jobs
+
+- GitHub Pages homepage (`scripts/pages-product-data.mjs`, `scripts/convert-markdown.js`, `scripts/pages-assets/styles/base.css`). Same routes. Same non-custodial line. Same 1-800-GAMBLER / NCPG notice.
+- TimeCheck is the session timer and stop-loss. RealityCheck is the 24-hour to 30-day cashier lock. The roll check still takes seed and nonce, then says yes or no. The computer blurb names the extension brakes and points at What's in it.
+- Each card has one primary action. The cashier lock stays as the quieter second link. Footer columns are Tools and Scanners, Extension, Community and Support, and Responsible Play and Disclaimers.
+- A three-step How it works strip sits under the hero. RTP Scanner, House Edge Scanner, and Win Skim have their own row. Browser tools need no account. Feedback is the Discord or the dashboard after sign-in.
 
 ## 2026-11-30 — fix(pages): Degens Arena on the live tools list, card explainer, stable buy-back test
 
