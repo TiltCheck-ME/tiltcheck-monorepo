@@ -1,4 +1,4 @@
-/* © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-06 */
+/* © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-30 */
 'use client';
 
 /**
@@ -10,6 +10,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useWallet } from '@solana/wallet-adapter-react';
 import { useWalletModal } from '@solana/wallet-adapter-react-ui';
+import Link from 'next/link';
 import BrandTagline from '@/components/BrandTagline';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -67,7 +68,7 @@ function fmtDate(unix: number): string {
 }
 
 const EMPTY_WALLET_TX_ERROR =
-  'Switch your wallet to Solana devnet and try again. Touch Grass only signs a lock on devnet — no SOL moves.';
+  'Switch your wallet to Solana devnet and try again. Cooldown only signs a lock on devnet — no SOL moves.';
 
 function walletTxErrorMessage(err: unknown): string {
   const raw = err instanceof Error ? err.message : String(err);
@@ -363,12 +364,15 @@ export default function CooldownPage() {
   return (
     <main className="cooldown-page">
       <div className="cooldown-panel">
-      <h1 style={{ fontSize: '1.75rem', fontWeight: 900, marginBottom: '0.25rem' }}>Touch Grass</h1>
+      <h1 style={{ fontSize: '1.75rem', fontWeight: 900, marginBottom: '0.25rem' }}>Cooldown</h1>
       <p style={{ color: '#e8eee8', marginBottom: '0.7rem', fontSize: '1.05rem', fontWeight: 700, lineHeight: 1.4 }}>
         Sign a lock so 3am-you cannot put the stack back.
       </p>
       <p style={{ color: '#d7e0d8', marginBottom: '1.25rem', fontSize: '0.9rem' }}>
         Not a deposit. No keys. Solana wallet. Devnet. Casinos do not have to honor it. You do. Stronger only.
+      </p>
+      <p style={{ color: '#d7e0d8', marginBottom: '1.25rem', fontSize: '0.9rem' }}>
+        Want a table instead? <Link href="/touch-grass" style={{ color: '#17c3b2' }}>Touch Grass</Link> is the games hub.
       </p>
 
       {handoffSource === 'auto_tilt' ? (
@@ -419,7 +423,7 @@ export default function CooldownPage() {
           </div>
           <div style={{ color: '#ffffff', fontSize: '0.875rem', lineHeight: 1.4, marginBottom: '6px' }}>
             Fast spins, faster losses. The extension already made the deposit button annoying.
-            Want a real break? Sign a 24h Touch Grass lock below. Your call.
+            Want a real break? Sign a 24h Cooldown lock below. Your call.
           </div>
           {handoffWallet && (
             <div style={{ fontSize: '0.75rem', color: '#94a3b8', fontFamily: 'monospace' }}>

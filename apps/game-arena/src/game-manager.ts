@@ -512,6 +512,14 @@ export class GameManager {
       throw new Error('Game has already started');
     }
 
+    if ((lobbyInfo.type as string) === 'poker') {
+      throw new Error('Poker is disabled.');
+    }
+
+    if (lobbyInfo.type === 'dad' && lobbyInfo.playerCount < 2) {
+      throw new Error('A second player is required.');
+    }
+
     // Start the actual game
     if (lobbyInfo.type === 'dad') {
       const channelId = lobbyInfo.platform === 'web' ? `web-${gameId}` : gameId;

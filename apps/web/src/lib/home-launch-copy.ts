@@ -1,4 +1,4 @@
-// © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-09
+// © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-30
 // Keep in lockstep with scripts/pages-product-data.mjs (the GitHub Pages twin at tiltcheck.me).
 // Voice: we talk shit and add friction. We do not save, shield, or guard anyone. The player does the work.
 // No store-review status, roadmap, or dev notes in public copy (use <StaffOnly> for staff info).
@@ -9,7 +9,7 @@ export const HOME_LAUNCH = {
   kicker:
     'Chasing the loss, chasing the win, thinking you are due. That is feeding the house.',
   lede:
-    'Degen-built tools that talk shit and add friction. Two seconds between spins. Games you swore off stop clicking. A Touch Grass lock you sign yourself so 3am-you has to wait it out. A sus check before you deposit. You still drive. We just heckle from the passenger seat. No keys. No bets.',
+    'Degen-built tools that talk shit and add friction. Two seconds between spins. Games you swore off stop clicking. A Cooldown lock you sign yourself so 3am-you has to wait it out. A sus check before you deposit. You still drive. We just heckle from the passenger seat. No keys. No bets.',
   ctaReady: false,
   ctaLabel: 'ADD TO CHROME',
   ctaGatedLabel: 'EXTENSION: NOT PUBLIC YET',
@@ -21,7 +21,7 @@ export const HOME_LAUNCH = {
   ] as const,
   tertiaryLink: { label: 'What the extension does', href: '/extension' } as const,
   privacy:
-    'We never ask for your casino password or wallet seed. You sign your own Touch Grass lock. The extension runs in your browser, not on our servers.',
+    'We never ask for your casino password or wallet seed. You sign your own Cooldown lock. The extension runs in your browser, not on our servers.',
   installEyebrow: 'How it works',
   installTitle: 'Three moves. All yours.',
   installMoves: [
@@ -31,7 +31,7 @@ export const HOME_LAUNCH = {
     },
     {
       title: "Don't feed it",
-      body: "Sign a Touch Grass lock. The win stays off the table until the timer runs out. You sign it. You honor it. Casinos don't have to. We never hold keys.",
+      body: "Sign a Cooldown lock. The win stays off the table until the timer runs out. You sign it. You honor it. Casinos don't have to. We never hold keys.",
     },
     {
       title: 'Slow the next click',
@@ -45,7 +45,7 @@ export const HOME_LAUNCH = {
     href: '/tools/auto-vault',
   } as const,
   honesty: [
-    'Live now: casino lookup, the extension tricks, and Touch Grass locks on Solana’s test network (devnet). Mainnet is later.',
+    'Live now: casino lookup, the extension tricks, and Cooldown locks on Solana’s test network (devnet). Mainnet is later.',
     'None of this works unless you let it. Turn the extension off and play continues. That part is on you.',
     'Your game list lives in your browser. It is not a casino account ban.',
     'AutoVault is two casinos. We do not fake a vault button everywhere.',
@@ -76,7 +76,7 @@ export const CORE_BRAKES = [
   {
     num: '04',
     title: 'Deposit Speed Bump',
-    body: 'While your Touch Grass lock is running, the cashier and deposit buttons go dead. Digging deeper now takes extra steps and a long look in the mirror.',
+    body: 'While your Cooldown lock is running, the cashier and deposit buttons go dead. Digging deeper now takes extra steps and a long look in the mirror.',
     status: 'During a lock',
   },
   {

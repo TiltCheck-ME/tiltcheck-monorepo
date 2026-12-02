@@ -1,4 +1,4 @@
-/* © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-09 */
+/* © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-30 */
 import Link from "next/link";
 import "@/styles/stepper.css";
 import PublicPageHero, { PublicPageSectionHeader } from "@/components/PublicPageHero";
@@ -23,7 +23,7 @@ const coreSignals = [
   },
   {
     title: "Deposit speed bump",
-    body: "Catches the panic reload. Cashier and deposit buttons go dead while your Touch Grass lock is running.",
+    body: "Catches the panic reload. Cashier and deposit buttons go dead while your Cooldown lock is running.",
   },
   {
     title: "Cancel-withdrawal blocker",
@@ -73,7 +73,7 @@ export default function ExtensionPage() {
           <p>
             Chrome on Stake, Roobet, BC.Game, and the other listed casinos. After a spin, the bet button naps for two seconds. Games on your list stop clicking. We never see your password or keys. Want a lock you can&apos;t just toggle off? Sign a{' '}
             <Link href="/cooldown" className="text-[#17c3b2] underline-offset-2 hover:underline">
-              Touch Grass
+              Cooldown
             </Link>{' '}
             lock.
           </p>
@@ -117,7 +117,7 @@ export default function ExtensionPage() {
               >
                 Discord
               </a>{' '}
-              and you&apos;ll hear first. Touch Grass locks, the RTP scanner, the bet verifier, and casino lookups work on
+              and you&apos;ll hear first. Cooldown locks, the RTP scanner, the bet verifier, and casino lookups work on
               this site right now.
             </p>
           </div>

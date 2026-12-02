@@ -1,4 +1,4 @@
-/* © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-10-13 */
+/* © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-30 */
 
 'use client';
 
@@ -79,6 +79,12 @@ export default function TouchGrassHub({ mode }: { mode: TouchGrassMode }) {
             {TOUCH_GRASS_HUB.title}
           </h1>
           <p className="max-w-2xl text-lg text-gray-400">{TOUCH_GRASS_HUB.lede}</p>
+          <p className="max-w-2xl text-sm text-gray-500">
+            {TOUCH_GRASS_HUB.lockHint}{' '}
+            <Link href="/cooldown" className="text-[#17c3b2] hover:underline">
+              Open Cooldown
+            </Link>
+          </p>
           {showLiveJoin && status?.drop ? (
             <div className="flex flex-wrap items-center gap-3">
               <span className="border border-[#17c3b2]/50 bg-[#17c3b2]/10 px-3 py-1 text-xs font-black uppercase tracking-widest text-[#17c3b2]">
@@ -117,6 +123,16 @@ export default function TouchGrassHub({ mode }: { mode: TouchGrassMode }) {
           <article className="public-page-card space-y-4">
             <h2 className="public-page-card__title">{TOUCH_GRASS_HUB.dadPane}</h2>
             <p className="public-page-card__copy">{TOUCH_GRASS_HUB.dadDiscordOnly}</p>
+            <p className="text-sm text-gray-400">
+              {TOUCH_GRASS_HUB.liveTable}{' '}
+              <Link href={TOUCH_GRASS_HUB.liveTableHref} className="text-[#17c3b2] hover:underline">
+                Open Degens Arena
+              </Link>
+              {' · '}
+              <Link href={TOUCH_GRASS_HUB.cardsHref} className="text-[#17c3b2] hover:underline">
+                {TOUCH_GRASS_HUB.cardsExplainer}
+              </Link>
+            </p>
             <iframe
               src={dadSrc}
               title={TOUCH_GRASS_HUB.dadPane}

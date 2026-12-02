@@ -183,7 +183,7 @@ export const EXTENSION_SIGNALS = [
     body: 'Skims a configurable percentage of heater wins straight into your vault before you give it back.',
   },
   {
-    title: 'RealityCheck (Touch Grass)',
+    title: 'RealityCheck (Cooldown)',
     body: 'Locks cashier and spin buttons for 24 hours, 3, 7 or 30 days when you need a hard reset.',
   },
 ];
@@ -298,5 +298,12 @@ export const TOOL_REGISTRY = [
     title: 'Tip Jar',
     description: 'Keep TiltCheck 100% free with an optional SOL tip.',
     status: 'live',
+  },
+  {
+    href: 'https://arena.tiltcheck.me/arena',
+    label: 'DEGENS ARENA',
+    title: 'Degens Against Decency',
+    description: 'The live card table. A second player is required. Poker rooms do not launch. Trivia stays on Touch Grass.',
+    status: 'beta',
   },
 ];
