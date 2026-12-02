@@ -2,6 +2,10 @@
 
 # Session Log
 
+## 2026-12-02 — trivia buy-back test waits for the reveal timer
+
+- The buy-back test was advancing 20 seconds before the round-start snapshot finished, so CI never armed the reveal timer and the player stayed in. It now waits for that save, then advances only the reveal window.
+
 ## 2026-12-02 — merge main: homepage rhythm kept, Degens Arena door kept
 
 - Brought `main` (#772) into this branch. Homepage flow, scanner row, and tool-job copy stay. Degens Arena on the Pages tools list stays at `https://arena.tiltcheck.me/arena`. RealityCheck stays named Cooldown.
