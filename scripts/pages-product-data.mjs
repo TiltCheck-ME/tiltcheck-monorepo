@@ -20,10 +20,10 @@ export const SITE_ONE_LINER =
   'Free tools for casino players: TrustCheck, TimeCheck, ClickCheck, and RealityCheck.';
 export const SITE_META_DESCRIPTION = SITE_ONE_LINER;
 
-export const CTA_READY = true;
+export const CTA_READY = false;
 export const CTA_LABEL = 'Download the extension';
-export const CTA_GATED_LABEL = 'DIRECT DOWNLOAD';
-export const CTA_GATED_HINT = 'Free manual sideload for Chrome, Brave, and Edge.';
+export const CTA_GATED_LABEL = 'EXTENSION: NOT PUBLIC YET';
+export const CTA_GATED_HINT = 'No download right now. Hop in the Discord and you hear first.';
 
 export const SECONDARY_CTAS = [
   { label: 'TIMECHECK (TIMER)', href: 'gate/', primary: true },
