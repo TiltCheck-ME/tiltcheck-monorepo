@@ -632,7 +632,7 @@ function buildRootLanding() {
   </section>
   <section class="home-section" id="get" aria-labelledby="home-get-title">
     <h2 class="home-section__title" id="home-get-title">How to get it</h2>
-    <p class="home-setup">Browser tools need no account. On a computer, <a href="downloads/tiltcheck-extension.zip" download>download the extension</a>. On a phone, add <a href="gate/">TimeCheck</a> to your home screen. Missing a tool, or a line is off? Say it in the <a href="${DISCORD_INVITE_URL}" target="_blank" rel="noopener noreferrer">Discord</a>, or on your <a href="dashboard/">dashboard</a> after you sign in.</p>
+    <p class="home-setup">Browser tools need no account. ${CTA_READY ? 'On a computer, <a href="downloads/tiltcheck-extension.zip" download>download the extension</a>.' : 'The desktop extension is not public yet.'} On a phone, add <a href="gate/">TimeCheck</a> to your home screen. Missing a tool, or a line is off? Say it in the <a href="${DISCORD_INVITE_URL}" target="_blank" rel="noopener noreferrer">Discord</a>, or on your <a href="dashboard/">dashboard</a> after you sign in.</p>
     <ul class="home-get">${get}</ul>
   </section>
   <p class="home-fine home-trust">${escapeHtml(HOME_FINE_PRINT)}</p>
@@ -671,8 +671,13 @@ function buildExtensionPage() {
 </article>`,
   ).join('\n');
 
-  const actions = `
+  const actions = CTA_READY
+    ? `
     <a class="hero-actions__cta" href="/downloads/tiltcheck-extension.zip" download style="border-radius:var(--radius-pill); font-weight:800;">DOWNLOAD EXTENSION (ZIP)</a>
+    <a class="hero-actions__secondary-link" href="gate/">Use TimeCheck Mobile App</a>`
+    : `
+    ${zipCtaHtml()}
+    <a class="hero-actions__secondary-link" href="${DISCORD_INVITE_URL}" target="_blank" rel="noopener noreferrer">Join the Discord</a>
     <a class="hero-actions__secondary-link" href="gate/">Use TimeCheck Mobile App</a>`;
 
   const content = `${productHero({
@@ -684,7 +689,7 @@ function buildExtensionPage() {
 <main class="product-main">
   <section class="public-page-section">
     <div class="landing-shell">
-      <article class="public-page-card" style="border: 1px solid rgba(23,195,178,0.35); background: rgba(23,195,178,0.04);">
+${CTA_READY ? `      <article class="public-page-card" style="border: 1px solid rgba(23,195,178,0.35); background: rgba(23,195,178,0.04);">
         <h2 class="public-page-card__title">How to install</h2>
         <ol style="color:var(--text-secondary); line-height:1.75; padding-left:1.25rem; margin:1rem 0;">
           <li><strong>Download and extract</strong> the <a href="/downloads/tiltcheck-extension.zip" download style="color:#17c3b2; text-decoration:underline;">tiltcheck-extension.zip</a> file to your computer.</li>
@@ -692,7 +697,11 @@ function buildExtensionPage() {
           <li>Turn on <strong>Developer mode</strong> (toggle top right), click <strong>Load unpacked</strong>, and select the unzipped folder.</li>
         </ol>
         <p class="public-page-card__copy" style="font-size:0.85rem; color:var(--text-muted); margin-top:0.75rem;">100% client-side. No tracking, no wallet keys, no store dependencies.</p>
-      </article>
+      </article>` : `      <article class="public-page-card" style="border: 1px solid rgba(23,195,178,0.35); background: rgba(23,195,178,0.04);">
+        <p class="public-page-card__eyebrow">Getting it</p>
+        <h2 class="public-page-card__title">Not public yet.</h2>
+        <p class="public-page-card__copy">No download link right now. Hop in the <a href="${DISCORD_INVITE_URL}" target="_blank" rel="noopener noreferrer" style="color:#17c3b2; text-decoration:underline;">Discord</a> and you'll hear first. Touch Grass locks, the RTP scanner, the bet verifier, and casino lookups work on this site right now.</p>
+      </article>`}
     </div>
   </section>
   <section class="public-page-section">
@@ -2707,7 +2716,7 @@ function run() {
   const downloadsDir = path.join(siteRoot, 'downloads');
   fs.mkdirSync(downloadsDir, { recursive: true });
   const extZipSrc = path.join(repoRoot, 'apps/chrome-extension/tiltcheck-extension.zip');
-  if (fs.existsSync(extZipSrc)) {
+  if (CTA_READY && fs.existsSync(extZipSrc)) {
     fs.copyFileSync(extZipSrc, path.join(downloadsDir, 'tiltcheck-extension.zip'));
   }
 
@@ -2809,10 +2818,12 @@ function run() {
 </html>`
   );
 
-  const zipSource = path.join(repoRoot, 'apps/web/public/downloads/tiltcheck-extension.zip');
-  const zipDestDir = path.join(siteRoot, 'downloads');
-  fs.mkdirSync(zipDestDir, { recursive: true });
-  fs.copyFileSync(zipSource, path.join(zipDestDir, 'tiltcheck-extension.zip'));
+  if (CTA_READY) {
+    const zipSource = path.join(repoRoot, 'apps/web/public/downloads/tiltcheck-extension.zip');
+    const zipDestDir = path.join(siteRoot, 'downloads');
+    fs.mkdirSync(zipDestDir, { recursive: true });
+    fs.copyFileSync(zipSource, path.join(zipDestDir, 'tiltcheck-extension.zip'));
+  }
 
   const glitterSrc = path.join(repoRoot, 'apps/web/public/assets/backgroundglitter.png');
   if (fs.existsSync(glitterSrc)) {
