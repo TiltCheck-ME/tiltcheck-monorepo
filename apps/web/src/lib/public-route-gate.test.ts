@@ -1,4 +1,4 @@
-// © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-10-30
+// © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-30
 import { describe, expect, it } from 'vitest';
 import { decidePublicRoute } from './public-route-gate';
 
@@ -31,6 +31,9 @@ describe('decidePublicRoute', () => {
       '/robots.txt',
       '/downloads/tiltcheck-extension.zip',
       '/tools/auto-vault',
+      '/tools/degens-arena',
+      '/arena',
+      '/arena/game/table',
       '/tools/auto-vault/android',
       '/tools/auto-vault/share',
       '/nuts',

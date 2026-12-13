@@ -1,4 +1,4 @@
-/* Copyright (c) 2026 TiltCheck. All rights reserved. */
+/* © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-30 */
 /**
  * Arena management and game lobby
  * 
@@ -266,7 +266,7 @@ class ArenaManager {
       return `
         <div class="game-item ${game.status} ${isFull ? 'full' : ''} ${isLive ? 'live' : ''}" 
              data-game-id="${game.id}">
-          ${isLive ? '<div class="live-badge">🔴 LIVE</div>' : ''}
+          ${isLive ? '<div class="live-badge">LIVE</div>' : ''}
           <div class="game-type">${this.formatGameType(game.type)}</div>
           <div class="game-players">
             <span class="player-status-badge ${isLive ? 'in-game' : 'active'}">
@@ -302,6 +302,7 @@ class ArenaManager {
 
   formatGameType(type) {
     const types = {
+      'dad': 'Degens Against Decency',
       'degens-against-decency': 'Degens Against Decency',
       '2-truths-and-a-lie': '2 Truths and a Lie',
       'poker': 'Poker (disabled)'
@@ -359,8 +360,16 @@ class ArenaManager {
           window.location.href = `/game/${game.id}`;
         }
       } else {
-        const error = await response.text();
-        alert(`Failed to create game: ${error}`);
+        let message = 'Create failed.';
+        try {
+          const body = await response.json();
+          if (body && typeof body.error === 'string' && body.error.trim()) {
+            message = body.error;
+          }
+        } catch {
+          message = 'Create failed.';
+        }
+        alert(`Failed to create game: ${message}`);
       }
     } catch (error) {
       console.error('Failed to create game:', error);

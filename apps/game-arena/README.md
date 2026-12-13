@@ -1,4 +1,4 @@
-© 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-05-06
+© 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-30
 
 Web-based multiplayer game arena for **Degens Against Decency** (DA&D) and **Texas Hold'em Poker** with Discord authentication.
 
@@ -210,7 +210,7 @@ services/game-arena/
 
 - `GET /api/user` - Get current user info
 - `GET /api/games` - List active games
-- `POST /api/games` - Create new game
+- `POST /api/games` - Create a lobby. `gameType` `dad` or `degens-against-decency` starts a real DA&D table. `poker` is rejected. The stored lobby type is `dad`.
 - `GET /api/games/:gameId` - Get game details
 - `GET /api/stats/:discordId` - Get user stats
 - `GET /api/leaderboard?type=dad|poker&limit=100` - Get leaderboard
@@ -254,22 +254,7 @@ Card game similar to Cards Against Humanity, built for casino degenerates.
 
 ### Texas Hold'em Poker
 
-Classic poker with tilt detection and bad beat tracking.
-
-**Flow:**
-1. Create game with buy-in and blinds
-2. Players join with chips
-3. Deal hole cards, betting rounds
-4. Community cards: flop, turn, river
-5. Showdown and winner determination
-6. Tilt events emitted on bad beats
-
-**Actions:**
-- `fold`: Fold hand
-- `check`: Check (no bet)
-- `call`: Match current bet
-- `raise`: Raise bet (with amount)
-- `allin`: Go all-in
+Poker rooms do not launch. `POST /api/games` with `gameType: poker` returns an error. The lobby form only offers Degens Against Decency.
 
 ## Stats Tracking
 

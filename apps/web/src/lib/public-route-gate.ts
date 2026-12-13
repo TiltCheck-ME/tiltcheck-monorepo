@@ -1,4 +1,4 @@
-// © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-01
+// © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-30
 
 export type PublicRouteDecision =
   | { action: 'next' }
@@ -22,10 +22,11 @@ const STAY_EXACT = new Set([
   '/blog',
   '/nuts',
   '/stake',
+  '/tools/degens-arena',
 ]);
 
 /** Prefixes for nested public marketing routes (cooldown demo, blog posts, intel). */
-const STAY_PREFIXES = ['/cooldown', '/intel', '/blog', '/casinos', '/touch-grass', '/nudges', '/tools/auto-vault'];
+const STAY_PREFIXES = ['/cooldown', '/intel', '/blog', '/casinos', '/touch-grass', '/nudges', '/tools/auto-vault', '/arena'];
 
 export function normalizePublicPath(pathname: string): string {
   const withoutSuffix = pathname.split('?')[0]?.split('#')[0] ?? '/';

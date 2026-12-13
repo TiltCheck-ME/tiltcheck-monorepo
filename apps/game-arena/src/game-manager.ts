@@ -1,7 +1,7 @@
-/* Copyright (c) 2026 TiltCheck. All rights reserved. */
+/* © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-30 */
 // v0.1.0 — 2026-02-25
 /**
- * © 2024–2025 TiltCheck Ecosystem. All Rights Reserved.
+ * © 2024–2026 TiltCheck Ecosystem. All Rights Reserved.
  * Created by jmenichole (https://github.com/jmenichole)
  *
  * This file is part of the TiltCheck project.
@@ -23,6 +23,23 @@ import { redisClient } from './redis-client.js';
 
 const REDIS_SNAPSHOT_KEY = 'game-arena:snapshot';
 const REDIS_EVENTS_CHANNEL = 'game-arena:events';
+
+/** Public lobby label. The engine stores the same table as `dad`. */
+export const PUBLIC_DAD_GAME_TYPE = 'degens-against-decency';
+
+/**
+ * Lobby forms post the public card-game label. The engine only starts a
+ * real table when the stored type is `dad`.
+ */
+export function normalizeLobbyGameType(raw: unknown): GameType {
+  if (raw === 'dad' || raw === PUBLIC_DAD_GAME_TYPE) {
+    return 'dad';
+  }
+  if (raw === 'poker') {
+    throw new Error('Poker is currently disabled for maintenance.');
+  }
+  throw new Error('Unknown game type. Degens Against Decency is the live table.');
+}
 
 interface GameArenaSnapshot {
   version: 1;
@@ -247,6 +264,10 @@ export class GameManager {
     players: Array<{ userId: string; username: string }>,
     dadSnapshot?: SerializedGameState
   ): Promise<void> {
+    if ((lobbyInfo.type as string) === PUBLIC_DAD_GAME_TYPE) {
+      lobbyInfo.type = 'dad';
+    }
+
     const channelId = lobbyInfo.platform === 'web' ? `web-${lobbyInfo.id}` : lobbyInfo.id;
 
     if (lobbyInfo.type === 'dad') {
@@ -325,18 +346,19 @@ export class GameManager {
   async createGame(
     hostId: string,
     hostUsername: string,
-    gameType: GameType,
+    gameType: GameType | typeof PUBLIC_DAD_GAME_TYPE,
     options: {
       maxPlayers?: number;
       isPrivate?: boolean;
       platform?: Platform;
     } = {}
   ): Promise<GameLobbyInfo> {
+    const resolvedType = normalizeLobbyGameType(gameType);
     const gameId = uuidv4();
     const platform = options.platform || 'web';
     
     // Create the actual game in the appropriate module
-    if (gameType === 'dad') {
+    if (resolvedType === 'dad') {
       // Create DA&D game - use a pseudo channel ID for web games
       const channelId = platform === 'web' ? `web-${gameId}` : gameId;
       const dadGame = await dad.createGame(channelId, ['degen-starter'], {
@@ -345,13 +367,11 @@ export class GameManager {
         submitWindowMs: 60_000,
       });
       await dad.joinGame(dadGame.id, hostId, hostUsername);
-    } else if (gameType === 'poker' as any) {
-      throw new Error('Poker is currently disabled for maintenance.');
     }
 
     const lobbyInfo: GameLobbyInfo = {
       id: gameId,
-      type: gameType,
+      type: resolvedType,
       platform,
       status: 'waiting',
       hostId,
@@ -369,7 +389,7 @@ export class GameManager {
     // Emit event
     await eventRouter.publish('game.created', 'game-arena', {
       gameId,
-      type: gameType,
+      type: resolvedType,
       platform,
       hostId,
     });

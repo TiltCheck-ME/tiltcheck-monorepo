@@ -1,4 +1,4 @@
-/* Copyright (c) 2026 TiltCheck. All rights reserved. */
+/* © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-30 */
 /**
  * Game management and real-time gameplay
  * 
@@ -103,7 +103,7 @@ class GameManager {
       note.style.color = 'var(--brand-teal)';
       note.style.textAlign = 'center';
       note.style.marginTop = '10px';
-      note.textContent = '👁️ You are watching this game as a spectator';
+      note.textContent = 'You are watching this game as a spectator';
       gameActions.appendChild(note);
     }
   }
@@ -173,12 +173,16 @@ class GameManager {
   }
 
   updateGameDisplay() {
-    if (!this.gameState) return;
-
-    // Update game title and meta info
     const gameTitle = document.getElementById('game-title');
     const gameRound = document.getElementById('game-round');
     const gameStatus = document.getElementById('game-status');
+
+    if (!this.gameState || !this.gameState.type) {
+      if (gameStatus) {
+        gameStatus.textContent = 'Table did not load. Create Degens Against Decency from the lobby.';
+      }
+      return;
+    }
 
     gameTitle.textContent = this.formatGameType(this.gameState.type);
     gameRound.textContent = `Round ${this.gameState.currentRound || 1}`;
