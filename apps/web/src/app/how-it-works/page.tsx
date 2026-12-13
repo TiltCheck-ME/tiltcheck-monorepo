@@ -1,4 +1,4 @@
-/* © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-09 */
+/* © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-30 */
 import Link from "next/link";
 import PublicPageHero, { PublicPageSectionHeader } from "@/components/PublicPageHero";
 import JsonLd from "@/components/JsonLd";
@@ -20,7 +20,7 @@ const workflowSteps = [
   {
     step: "03",
     title: "Exit",
-    body: "Two seconds between spins. Your blocked games stop clicking. Want more? Sign a Touch Grass lock ahead of time and the cashier stays dead until it runs out.",
+    body: "Two seconds between spins. Your blocked games stop clicking. Want more? Sign a Cooldown lock ahead of time and the cashier stays dead until it runs out.",
     note: "Stopping is still your move.",
   },
 ];

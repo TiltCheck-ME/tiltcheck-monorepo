@@ -1,4 +1,4 @@
-// © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-07-18
+// © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-12-02
 
 import { rm } from 'node:fs/promises';
 import path from 'node:path';
@@ -9,6 +9,21 @@ import { triviaManager } from '../src/trivia-manager.js';
 
 const TEST_STATE_FILE = path.resolve(process.cwd(), 'data/trivia-manager.test-state.json');
 
+async function settleFakeIo(): Promise<void> {
+  await vi.advanceTimersByTimeAsync(0);
+  await new Promise((resolve) => process.nextTick(resolve));
+}
+
+async function waitForRoundArmed(savedBeforeStart: number | null): Promise<void> {
+  for (let attempt = 0; attempt < 40; attempt += 1) {
+    await settleFakeIo();
+    const savedAt = (await triviaManager.getPersistenceStatus()).stats.lastSavedAt;
+    const endsAt = triviaManager.getLiveState()?.endsAt;
+    if (endsAt != null && savedAt !== savedBeforeStart) return;
+  }
+  throw new Error('trivia round did not arm its reveal timer');
+}
+
 describe('triviaManager', () => {
   beforeEach(async () => {
     await rm(TEST_STATE_FILE, { force: true });
@@ -16,7 +31,7 @@ describe('triviaManager', () => {
     vi.setSystemTime(new Date('2026-04-18T00:00:00.000Z'));
     vi.spyOn(Math, 'random').mockReturnValue(0.999999);
     vi.spyOn(eventRouter, 'publish').mockImplementation(() => undefined);
-    await triviaManager.initialize({ stateFilePath: TEST_STATE_FILE });
+    await triviaManager.initialize({ stateFilePath: TEST_STATE_FILE, fileOnly: true });
   });
 
   afterEach(async () => {
@@ -169,7 +184,13 @@ describe('triviaManager', () => {
     expect(game).not.toBeNull();
     await triviaManager.joinGame('user-1', 'Alice', game!.gameId);
 
+    const savedBeforeStart = (await triviaManager.getPersistenceStatus()).stats.lastSavedAt;
     await vi.advanceTimersByTimeAsync(1_000);
+    // The round marks itself active before the snapshot write finishes. Wait for
+    // that write so the reveal timer exists before the 20s advance. A slow CI
+    // disk otherwise spends the 20s before the timer is armed, and the player
+    // never gets eliminated. Do not run the 5s next-round timer after that.
+    await waitForRoundArmed(savedBeforeStart);
 
     const liveRound = triviaManager.getLiveState();
     const liveQuestion = liveRound!.currentQuestion!;
@@ -183,12 +204,13 @@ describe('triviaManager', () => {
       message: 'Answer accepted.',
     });
 
-    // Flush async revealRound (persist + nested next-round timer) the same way as other suite cases.
     await vi.advanceTimersByTimeAsync(20_000);
-    await vi.runAllTimersAsync();
-
-    const eliminatedState = triviaManager.getLiveState();
-    expect(eliminatedState?.players.find((player) => player.userId === 'user-1')?.eliminated).toBe(true);
+    let eliminated = false;
+    for (let attempt = 0; attempt < 40 && !eliminated; attempt += 1) {
+      await settleFakeIo();
+      eliminated = triviaManager.getLiveState()?.players.find((player) => player.userId === 'user-1')?.eliminated === true;
+    }
+    expect(eliminated).toBe(true);
 
     await expect(triviaManager.processBuyBack('user-1', game!.gameId)).resolves.toEqual({
       success: true,

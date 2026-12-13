@@ -55,6 +55,14 @@ describe('lobby create', () => {
     expect(state?.type).toBe(PUBLIC_DAD_GAME_TYPE);
   });
 
+  it('refuses to start a table that has only the host', async () => {
+    const games = await manager();
+    const created = await games.createGame('solo-host', 'Solo', 'dad', { maxPlayers: 6 });
+
+    await expect(games.startGame(created.id)).rejects.toThrow(/second player is required/);
+    expect(games.getGame(created.id)?.status).toBe('waiting');
+  });
+
   it('rejects poker and unknown labels before storing a lobby', async () => {
     const games = await manager();
     await expect(games.createGame('host-poker', 'Host', 'poker' as 'dad')).rejects.toThrow(

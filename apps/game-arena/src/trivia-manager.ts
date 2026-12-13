@@ -1,4 +1,4 @@
-// © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-05-06
+// © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-30
 /**
  * Trivia Manager
  * Shared question-bank-driven trivia engine for the game-arena service.
@@ -933,7 +933,10 @@ async function restoreState(): Promise<void> {
 }
 
 export const triviaManager = {
-  initialize: async (options: { stateFilePath?: string } = {}): Promise<void> => {
+  initialize: async (options: { stateFilePath?: string; fileOnly?: boolean } = {}): Promise<void> => {
+    // Production passes a file path as the Redis fallback. fileOnly is the test
+    // switch that skips Redis so a dead snapshot client cannot roll a round back.
+    preferFilePersistence = options.fileOnly === true;
     if (options.stateFilePath) {
       persistencePath = options.stateFilePath;
     }

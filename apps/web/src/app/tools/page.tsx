@@ -1,4 +1,4 @@
-/* © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-09 */
+/* © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-30 */
 import React from "react";
 import Link from "next/link";
 import BrandTagline from "@/components/BrandTagline";
@@ -56,14 +56,17 @@ export default function ToolsIndexPage() {
         title="Tools + intel. One index."
         description={
           <p>
-            Friction, receipts, and a little trash talk. Touch Grass locks your wallet for a while. The extension
+            Friction, receipts, and a little trash talk. A Cooldown lock holds the wallet. Touch Grass is the games hub. The extension
             annoys you on the casino tab. Everything else is here when you want the math.
           </p>
         }
         actions={
           <div className="public-page-hero__actions">
-            <Link href="/cooldown" className="btn btn-primary">
+            <Link href="/touch-grass" className="btn btn-primary">
               Touch Grass
+            </Link>
+            <Link href="/cooldown" className="btn btn-secondary">
+              Cooldown
             </Link>
             <Link href="/extension" className="btn btn-secondary">
               The extension
@@ -191,11 +194,11 @@ export default function ToolsIndexPage() {
         <div className="landing-shell">
           <div className="public-page-cta-band">
             <p className="public-page-cta-band__copy">
-              No cap: if you only do one thing, sign a Touch Grass lock. Then go outside. The casino will still be there. Sadly.
+              No cap: if you only do one thing, sign a Cooldown lock. Then go outside. The casino will still be there. Sadly.
             </p>
             <div className="public-page-cta-band__actions">
               <Link href="/cooldown" className="btn btn-primary">
-                Touch Grass
+                Cooldown
               </Link>
               <Link href="/extension" className="btn btn-secondary">
                 The extension

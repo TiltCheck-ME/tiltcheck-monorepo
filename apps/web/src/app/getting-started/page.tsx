@@ -1,4 +1,4 @@
-/* © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-10-30 */
+/* © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-30 */
 import Link from 'next/link';
 import PublicPageHero, { PublicPageSectionHeader } from '@/components/PublicPageHero';
 
@@ -35,7 +35,7 @@ const paths = [
 
 const steps = [
   { n: '1', title: 'Lock', body: 'On-chain Cooldown at /cooldown. Chrome zip is not on this site yet — sideload dist if you are building it.' },
-  { n: '2', title: 'Set rules', body: 'Sign a Touch Grass lock at /cooldown. Vault rules live in the dashboard after Discord login.' },
+  { n: '2', title: 'Set rules', body: 'Sign a Cooldown lock at /cooldown. Touch Grass at /touch-grass is the games hub. Vault rules live in the dashboard after Discord login.' },
   { n: '3', title: 'Play once', body: 'Open a supported session. TiltCheck reads the tab, not your keys.' },
 ];
 

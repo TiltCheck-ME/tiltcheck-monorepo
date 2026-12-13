@@ -2,12 +2,33 @@
 
 # Session Log
 
+## 2026-12-02 — trivia buy-back test waits for the reveal timer
+
+- The buy-back test was advancing 20 seconds before the round-start snapshot finished, so CI never armed the reveal timer and the player stayed in. It now waits for that save, then advances only the reveal window.
+
+## 2026-12-02 — merge main: homepage rhythm kept, Degens Arena door kept
+
+- Brought `main` (#772) into this branch. Homepage flow, scanner row, and tool-job copy stay. Degens Arena on the Pages tools list stays at `https://arena.tiltcheck.me/arena`. RealityCheck stays named Cooldown.
+- Merged the lobby parent after it took the same main commit. Lobby create notes stay. That parent branch is unchanged.
+
 ## 2026-11-30 — fix(pages): tighter homepage rhythm and clearer tool jobs
 
 - GitHub Pages homepage (`scripts/pages-product-data.mjs`, `scripts/convert-markdown.js`, `scripts/pages-assets/styles/base.css`). Same routes. Same non-custodial line. Same 1-800-GAMBLER / NCPG notice.
 - TimeCheck is the session timer and stop-loss. RealityCheck is the 24-hour to 30-day cashier lock. The roll check still takes seed and nonce, then says yes or no. The computer blurb names the extension brakes and points at What's in it.
 - Each card has one primary action. The cashier lock stays as the quieter second link. Footer columns are Tools and Scanners, Extension, Community and Support, and Responsible Play and Disclaimers.
 - A three-step How it works strip sits under the hero. RTP Scanner, House Edge Scanner, and Win Skim have their own row. Browser tools need no account. Feedback is the Discord or the dashboard after sign-in.
+
+## 2026-11-30 — fix(pages): Degens Arena on the live tools list, card explainer, stable buy-back test
+
+- GitHub Pages builds `/tools/` from `scripts/pages-product-data.mjs`. That list now links Degens Arena at `https://arena.tiltcheck.me/arena`. A relative `/arena` would render as a missing Pages folder.
+- `/touch-grass/cards` explains a Degens Against Decency round and sends the player to the lobby. The games hub links it. `apps/game-arena/public/cards.html` is the same explainer on the arena host.
+- Trivia unit tests that pass a state file can set `fileOnly` so a Redis client cannot roll a reveal back. The buy-back test advances the reveal window only.
+
+## 2026-11-30 — fix(web): Touch Grass is the games hub, Degens Arena is one door
+
+- Nav Touch Grass goes to `/touch-grass`. The wallet timer is Cooldown (`/cooldown`), including the page title, homepage copy, and the tools index.
+- Degens Arena links point at `/arena`. Trivia stays a Touch Grass practice pane. `/tools`, `/ask`, `/docs`, `/operators`, `/site-map`, and `/legal/limit` render instead of 307ing home.
+- A one-player DA&D table refuses to start with "A second player is required." The waiting room says that. Poker stays disabled.
 
 ## 2026-11-30 — fix(web): /tools/degens-arena reaches the lobby, Play Anywhere is gone
 

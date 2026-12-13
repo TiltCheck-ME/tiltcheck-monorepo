@@ -30,8 +30,17 @@ describe('decidePublicRoute', () => {
       '/sitemap.xml',
       '/robots.txt',
       '/downloads/tiltcheck-extension.zip',
+      '/tools',
       '/tools/auto-vault',
       '/tools/degens-arena',
+      '/tools/verify',
+      '/docs',
+      '/docs/start',
+      '/operators',
+      '/operators/instant-redeem',
+      '/ask',
+      '/site-map',
+      '/legal/limit',
       '/arena',
       '/arena/game/table',
       '/tools/auto-vault/android',
@@ -49,14 +58,15 @@ describe('decidePublicRoute', () => {
     }
   });
 
-  it('sends retired marketing paths home with a temporary redirect', () => {
-    for (const path of ['/tools', '/operators', '/operators/instant-redeem', '/docs', '/legal/limit', '/ask', '/site-map']) {
+  it('sends unknown marketing paths home with a temporary redirect', () => {
+    for (const path of ['/operators-old', '/docs-draft', '/ask/nope', '/legal/nope']) {
       expect(decidePublicRoute(path)).toEqual({ action: 'redirect', status: 307, destination: '/' });
     }
   });
 
   it('ignores a trailing slash and does not treat /legal/limit as /legal', () => {
     expect(decidePublicRoute('/privacy/')).toEqual({ action: 'next' });
-    expect(decidePublicRoute('/legal/limit/')).toEqual({ action: 'redirect', status: 307, destination: '/' });
+    expect(decidePublicRoute('/legal/limit/')).toEqual({ action: 'next' });
+    expect(decidePublicRoute('/legal')).toEqual({ action: 'next' });
   });
 });

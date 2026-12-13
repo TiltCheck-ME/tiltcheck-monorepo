@@ -1,4 +1,4 @@
-/* © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-09 */
+/* © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-30 */
 
 /** Honest public tool status — install = DM-ready mobile setup pages. */
 export type ToolStatus = 'install' | 'live' | 'beta' | 'soon';
@@ -53,7 +53,7 @@ export const TOOL_REGISTRY: ToolEntry[] = [
   {
     href: '/cooldown',
     label: 'TOUCH GRASS',
-    title: 'Touch Grass lock',
+    title: 'Cooldown lock',
     description: 'Lock your wallet out of a game, a category, or everything for a while. You sign it. Devnet. Casinos do not have to honor it. You do.',
     status: 'live',
   },
@@ -135,10 +135,10 @@ export const TOOL_REGISTRY: ToolEntry[] = [
     status: 'beta',
   },
   {
-    href: '/touch-grass/trivia',
+    href: '/arena',
     label: 'DEGENS ARENA',
-    title: 'Trivia Drop Arena',
-    description: 'Skill-only trivia on the Touch Grass hub.',
+    title: 'Degens Against Decency',
+    description: 'The live card table. A second player is required. Poker rooms do not launch. Trivia stays on Touch Grass.',
     status: 'beta',
   },
 ];

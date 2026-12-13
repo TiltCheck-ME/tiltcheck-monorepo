@@ -1,4 +1,4 @@
-// © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-09
+// © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-30
 import { describe, expect, it } from 'vitest';
 import { CORE_BRAKES, HOME_LAUNCH } from './home-launch-copy';
 import { SITE_ONE_LINER, SITE_OG_SUBLINE, SITE_SEO_TITLE } from './site-copy';
@@ -14,7 +14,7 @@ describe('HOME_LAUNCH', () => {
       'Chasing the loss, chasing the win, thinking you are due. That is feeding the house.',
     );
     expect(HOME_LAUNCH.lede).toMatch(/talk shit and add friction/i);
-    expect(HOME_LAUNCH.lede).toMatch(/Touch Grass lock/i);
+    expect(HOME_LAUNCH.lede).toMatch(/Cooldown lock/i);
     expect(HOME_LAUNCH.lede).toMatch(/3am-you/i);
     expect(HOME_LAUNCH.lede).not.toMatch(/weasel/i);
     expect(HOME_LAUNCH.lede).not.toMatch(/Pro only/i);
@@ -30,7 +30,7 @@ describe('HOME_LAUNCH', () => {
       label: 'What the extension does',
       href: '/extension',
     });
-    expect(HOME_LAUNCH.privacy).toMatch(/You sign your own Touch Grass lock/i);
+    expect(HOME_LAUNCH.privacy).toMatch(/You sign your own Cooldown lock/i);
     expect(HOME_LAUNCH.privacy).toMatch(/runs in your browser/i);
   });
 
@@ -40,7 +40,7 @@ describe('HOME_LAUNCH', () => {
       "Don't feed it",
       'Slow the next click',
     ]);
-    expect(HOME_LAUNCH.installMoves[1]?.body).toMatch(/Sign a Touch Grass lock/i);
+    expect(HOME_LAUNCH.installMoves[1]?.body).toMatch(/Sign a Cooldown lock/i);
     expect(HOME_LAUNCH.installMoves[2]?.body).toMatch(/two seconds/i);
     expect(homeBlob).not.toContain('weasel');
     expect(homeBlob).not.toContain('self-exclusion');
@@ -72,6 +72,7 @@ describe('HOME_LAUNCH', () => {
   it('does not call Cooldown self-exclusion in the pitch', () => {
     expect(SITE_OG_SUBLINE.toLowerCase()).not.toContain('self-exclusion');
     expect(TOOL_REGISTRY[0]?.href).toBe('/cooldown');
+    expect(TOOL_REGISTRY.find((tool) => tool.label === 'DEGENS ARENA')?.href).toBe('/arena');
     expect(SITE_SEO_TITLE).toMatch(/Brakes/i);
     expect(SITE_ONE_LINER).toMatch(/never hold your keys/i);
   });

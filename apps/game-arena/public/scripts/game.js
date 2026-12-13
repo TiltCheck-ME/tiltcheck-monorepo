@@ -323,15 +323,17 @@ class DegensGameRenderer extends BaseGameRenderer {
     const gameActions = document.getElementById('game-actions');
 
     if (gameState.status === 'waiting') {
+      const seated = Array.isArray(gameState.players) ? gameState.players.length : 0;
       gameContent.innerHTML = `
         <div class="waiting-area">
-          <h2>Waiting for Players</h2>
-          <p>Need at least 2 players to start</p>
-          <p>Current players: ${gameState.players.length}/${gameState.maxPlayers}</p>
+          <h2>Waiting for a second player</h2>
+          <p>A second player is required.</p>
+          <p>Poker stays closed.</p>
+          <p>Current players: ${seated}/${gameState.maxPlayers}</p>
         </div>
       `;
-      
-      if (gameState.players.length >= 2 && !this.gameManager.isSpectator) {
+
+      if (seated >= 2 && !this.gameManager.isSpectator) {
         gameActions.innerHTML = `
           <button class="cta-button" onclick="gameManager.sendGameAction({type: 'start-game'})">
             Start Game

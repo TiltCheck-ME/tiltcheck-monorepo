@@ -22,11 +22,24 @@ const STAY_EXACT = new Set([
   '/blog',
   '/nuts',
   '/stake',
-  '/tools/degens-arena',
+  '/ask',
+  '/site-map',
+  '/legal/limit',
 ]);
 
-/** Prefixes for nested public marketing routes (cooldown demo, blog posts, intel). */
-const STAY_PREFIXES = ['/cooldown', '/intel', '/blog', '/casinos', '/touch-grass', '/nudges', '/tools/auto-vault', '/arena'];
+/** Prefixes for nested public routes (tools, docs, operators, the arena proxy). */
+const STAY_PREFIXES = [
+  '/cooldown',
+  '/intel',
+  '/blog',
+  '/casinos',
+  '/touch-grass',
+  '/nudges',
+  '/tools',
+  '/docs',
+  '/operators',
+  '/arena',
+];
 
 export function normalizePublicPath(pathname: string): string {
   const withoutSuffix = pathname.split('?')[0]?.split('#')[0] ?? '/';
