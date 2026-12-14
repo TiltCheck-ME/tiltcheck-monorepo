@@ -1,6 +1,15 @@
-<!-- © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-30 -->
+<!-- © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-12-14 -->
 
 # Session Log
+
+## 2026-12-14 — feat(ios): iOS app with the TiltCheck Safari Web Extension (draft PR, feat/ios-safari-app)
+
+- New `apps/ios`: XcodeGen spec (`project.yml`) for a SwiftUI app target `TiltCheck` (iOS 17+) with an embedded Safari Web Extension target `TiltCheckExtension` (`SafariWebExtensionHandler.swift`, acknowledges native messages, logs no contents). Placeholder bundle IDs `me.tiltcheck.app` / `me.tiltcheck.app.extension`, no team ID. The `.xcodeproj`, Info.plists and copied extension files are generated, not committed.
+- `apps/ios/scripts/sync-extension.sh` copies `apps/chrome-extension/dist` (no source maps) into the extension target. The Chrome extension and its manifest are unchanged.
+- App UI: setup guide for Settings > Safari > Extensions (instructions only; iOS cannot open that pane), and an AIM-style Buddy List placeholder (Buddies / Away groups, "Real friends coming soon", disabled "Sign in with Discord"). No networking.
+- Decision from Jamie: buddy-list sign-in will be Discord login, buddies come from Discord; Telegram login is a possible second option later. Recorded in `apps/ios/README.md` with the chat TODO (backend, App Store 1.2 report/block) and App Store notes (organization enrollment with D-U-N-S, harm-reduction framing per 5.3.4).
+- Safari audit: manifest `content_scripts[].world: "MAIN"` needs iOS 18; `chrome.windows`, `setUninstallURL`, `importScripts`, `storage.sync` are already feature-checked; content-script `import()` of the Pro bundle untested in Safari. No extension code changed.
+- New `.github/workflows/ios-build.yml` (macos-latest): build extension, sync, `xcodegen generate`, `xcodebuild` for the iOS Simulator with `CODE_SIGNING_ALLOWED=NO`, then checks the .appex is embedded.
 
 ## 2026-11-30 — fix(pages): tighter homepage rhythm and clearer tool jobs
 

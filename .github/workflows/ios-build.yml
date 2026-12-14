@@ -1,0 +1,77 @@
+# © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-12-14
+name: iOS Build (Safari Extension)
+
+on:
+  pull_request:
+    paths:
+      - 'apps/ios/**'
+      - 'apps/chrome-extension/**'
+      - 'packages/shared/**'
+      - 'packages/utils/**'
+      - '.github/workflows/ios-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios-build:
+    name: ios-build
+    runs-on: macos-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --filter "@tiltcheck/chrome-extension..."
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Build web extension
+        run: pnpm --filter @tiltcheck/chrome-extension build
+
+      - name: Sync extension into Safari target
+        run: bash apps/ios/scripts/sync-extension.sh
+
+      - name: Generate Xcode project
+        run: xcodegen generate --spec apps/ios/project.yml
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build for iOS Simulator (unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project apps/ios/TiltCheck.xcodeproj \
+            -scheme TiltCheck \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath apps/ios/build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Check extension is embedded
+        run: |
+          APP=$(find apps/ios/build/DerivedData/Build/Products -name 'TiltCheck.app' -type d | head -1)
+          test -n "$APP"
+          test -f "$APP/PlugIns/TiltCheckExtension.appex/manifest.json"
+          test -f "$APP/PlugIns/TiltCheckExtension.appex/icons/icon128.png"
+          echo "Embedded extension OK: $APP/PlugIns/TiltCheckExtension.appex"
