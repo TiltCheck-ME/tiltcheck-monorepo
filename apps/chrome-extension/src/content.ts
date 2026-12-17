@@ -1,4 +1,4 @@
-/* © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-08 */
+/* © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-12-17 */
 
 /**
  * Core content script — pace-locks spins and provides event-driven Touch Grass timeouts.
@@ -72,6 +72,13 @@ import {
   normalizeSiteKey,
 } from './seed-manager-extension.js';
 import { recordActivityFeedEvent } from './activity-feed.js';
+import {
+  createRapidClickLadder,
+  type LadderOutcome,
+  SOFT_NUDGE_MS,
+  STRONG_NUDGE_MS,
+} from './rapid-click-ladder.js';
+import { showNudge } from './nudge-toast.js';
 
 /** When `true`, loads the legacy full extension (`pro-monolith-bootstrap.js`). */
 export const TILTCHECK_PRO_MONOLITH_KEY = 'tiltcheck_pro_monolith_enabled';
@@ -105,53 +112,61 @@ let coreOptions: CoreCircuitBreakerOptions | null = null;
 let proModulePromise: Promise<ProMonolithModule> | null = null;
 let proActive = false;
 
-// Rapid click velocity tracking for tilt signals
-let clickTimestamps: number[] = [];
-export const RAPID_CLICK_BURST_COUNT = 5;
-export const RAPID_CLICK_WINDOW_MS = 1500;
+// ClickCheck mash ladder: nudge, louder nudge, then Touch Grass (see rapid-click-ladder.ts).
+const rapidClickLadder = createRapidClickLadder({
+  getPreset: () => coreOptions?.activePreset,
+  getPathname: () => window.location.pathname,
+});
 
-export function handleRapidClickTilt(target: Element): boolean {
-  const isActionControl =
-    target.closest(SPIN_CONTROL_SELECTOR) !== null ||
-    target.matches(SPIN_CONTROL_SELECTOR) ||
-    target.closest('button, [role="button"]') !== null;
+/** Test-only: clear ladder state between cases. */
+export function resetRapidClickLadderForTests(): void {
+  rapidClickLadder.reset();
+}
 
-  if (!isActionControl) return false;
-
-  const now = Date.now();
-  clickTimestamps = clickTimestamps.filter((t) => now - t <= RAPID_CLICK_WINDOW_MS);
-  clickTimestamps.push(now);
-
-  if (clickTimestamps.length >= RAPID_CLICK_BURST_COUNT) {
-    clickTimestamps = [];
-    void recordActivityFeedEvent('Rapid clicking burst detected: pacing advisory', 'warn');
+function applyLadderOutcome(outcome: LadderOutcome): boolean {
+  if (outcome.action === 'nudge') {
+    void recordActivityFeedEvent(`Rapid clicking: heads-up ${outcome.strikes}`, 'warn');
+    showNudge({
+      text: outcome.text,
+      level: outcome.level,
+      durationMs: outcome.level === 'soft' ? SOFT_NUDGE_MS : STRONG_NUDGE_MS,
+    });
+    return false;
+  }
+  if (outcome.action === 'lock') {
+    void recordActivityFeedEvent('Rapid clicking: Touch Grass after repeated heads-ups', 'warn');
     const duration = coreOptions?.touchGrassDurationMs ?? TOUCH_GRASS_DURATION_MS;
-    triggerTouchGrassTimeout(
-      "Rapid clicking detected. Turbo mashing only speeds up the house edge. Step back and breathe.",
-      duration
-    );
+    triggerTouchGrassTimeout(outcome.reason, duration);
     return true;
   }
   return false;
 }
 
+/** Feed one click into the ladder. Returns true only when it ends in a Touch Grass lock. */
+export function handleRapidClickTilt(target: Element, now: number = Date.now()): boolean {
+  return applyLadderOutcome(rapidClickLadder.record(target, now));
+}
+
 export function installEventDrivenTiltWatcher(): () => void {
   const onSignal = (event: Event) => {
     const custom = event as CustomEvent<{ signal?: string; reason?: string; durationMs?: number }>;
+    if (custom.detail?.signal === 'rapid_clicking' && !custom.detail?.reason) {
+      // Outside rapid-click signals climb the same ladder instead of locking on sight.
+      applyLadderOutcome(rapidClickLadder.strike());
+      return;
+    }
     const reason =
       custom.detail?.reason ||
-      (custom.detail?.signal === 'rapid_clicking'
-        ? "Rapid clicking detected. Turbo mashing only speeds up the house edge. Step back and breathe."
-        : custom.detail?.signal === 'loss_chasing'
-        ? "You are down on consecutive spins and ramping stake size. You're chasing, not on a heater. Step back."
-        : "Tilt signal detected. Step back and recalibrate.");
+      (custom.detail?.signal === 'loss_chasing'
+        ? "Bet size keeps climbing after losses. That's chasing."
+        : 'Tilt signal from your session.');
     const duration = custom.detail?.durationMs ?? coreOptions?.touchGrassDurationMs ?? TOUCH_GRASS_DURATION_MS;
     triggerTouchGrassTimeout(reason, duration);
   };
 
   const onTrigger = (event: Event) => {
     const custom = event as CustomEvent<{ reason?: string; durationMs?: number }>;
-    const reason = custom.detail?.reason || "Hold up. Recalibrate.";
+    const reason = custom.detail?.reason || 'Break requested.';
     const duration = custom.detail?.durationMs ?? coreOptions?.touchGrassDurationMs ?? TOUCH_GRASS_DURATION_MS;
     triggerTouchGrassTimeout(reason, duration);
   };
@@ -478,7 +493,8 @@ function syncPaceLock(enabled: boolean): void {
     paceLock = installSpinPaceLock();
     if (!heaterNudge) {
       try {
-        heaterNudge = installHeaterNudge();
+        // Skip on the heater nudge also releases any ClickCheck pause on the bet button.
+        heaterNudge = installHeaterNudge(document, { onSkip: () => paceLock?.releaseNow() });
       } catch {
         heaterNudge = null;
       }
@@ -490,12 +506,10 @@ function syncPaceLock(enabled: boolean): void {
           () => (paceLock ? paceLock.lockUntil() : 0),
           (stake, lastLossStake) => {
             if (stake >= lastLossStake * 1.5) {
-              void recordActivityFeedEvent('Loss chasing detected: stake ramped after loss', 'danger');
-    const duration = coreOptions?.touchGrassDurationMs ?? TOUCH_GRASS_DURATION_MS;
-              triggerTouchGrassTimeout(
-                "You are down on consecutive spins and ramping stake size. You're chasing, not on a heater. Step back.",
-                duration
-              );
+              // The loss read is the first balance change after the bet click, which on
+              // debit-first sites is the stake itself. Too shaky to justify a 2-minute lock;
+              // chase-warning already shows its own heads-up, so log only.
+              void recordActivityFeedEvent('Loss chasing: stake ramped after a losing read', 'danger');
             }
           }
         );
@@ -647,7 +661,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     case 'trigger_touch_grass': {
       const duration = message.durationMs ?? coreOptions?.touchGrassDurationMs ?? TOUCH_GRASS_DURATION_MS;
       triggerTouchGrassTimeout(
-        message.reason || "Tilt signal detected. Step back and recalibrate.",
+        message.reason || 'Tilt signal from your session.',
         duration
       );
       sendResponse({ success: true, active: true });

@@ -1,4 +1,4 @@
-/* © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-03 */
+/* © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-12-17 */
 /**
  * @vitest-environment jsdom
  * Core content script — pace lock and event-driven Touch Grass timeouts.
@@ -144,7 +144,7 @@ describe('core content script contracts', () => {
 
     const response = vi.fn();
     listeners[0]!(
-      { type: 'trigger_touch_grass', reason: 'You are down 60% in 9 minutes. Close the tab.' },
+      { type: 'trigger_touch_grass', reason: 'Break requested.' },
       null,
       response
     );
@@ -152,33 +152,157 @@ describe('core content script contracts', () => {
     expect(document.getElementById('tiltcheck-lockdown-root')).toBeTruthy();
   });
 
-  it('triggers Touch Grass timeout on rapid clicking bursts', async () => {
+  it('two rounds of Chicken-style clicking: no lock, no nudge', async () => {
+    createChromeMock();
+    window.history.pushState({}, '', '/casino/games/chicken');
     const { handleRapidClickTilt } = await import('../../src/content.ts');
-    const btn = document.createElement('button');
-    btn.className = 'spin-button';
-    document.body.appendChild(btn);
+    const { currentNudgeText } = await import('../../src/nudge-toast.js');
+    await flush();
+    const bet = document.createElement('button');
+    bet.setAttribute('data-test', 'bet-button');
+    bet.textContent = 'Bet';
+    const go = document.createElement('button');
+    go.textContent = 'Go';
+    const cashout = document.createElement('button');
+    cashout.textContent = 'Cashout';
+    document.body.append(bet, go, cashout);
 
-    for (let i = 0; i < 4; i++) {
-      expect(handleRapidClickTilt(btn)).toBe(false);
+    let t = 1_000_000;
+    for (let round = 0; round < 2; round++) {
+      expect(handleRapidClickTilt(bet, t)).toBe(false);
+      for (let step = 0; step < 8; step++) {
+        t += 150;
+        expect(handleRapidClickTilt(go, t)).toBe(false);
+      }
+      t += 150;
+      expect(handleRapidClickTilt(cashout, t)).toBe(false);
+      t += 300;
     }
-    expect(handleRapidClickTilt(btn)).toBe(true);
-    expect(document.getElementById('tiltcheck-lockdown-root')).toBeTruthy();
+    expect(document.getElementById('tiltcheck-lockdown-root')).toBeNull();
+    expect(currentNudgeText()).toBeNull();
+    window.history.pushState({}, '', '/');
   });
 
-  it('triggers Touch Grass timeout when clicking rapidly on nested child elements inside a button', async () => {
+  it('ten quick bet-size clicks then one bet: nothing', async () => {
+    createChromeMock();
     const { handleRapidClickTilt } = await import('../../src/content.ts');
+    const { currentNudgeText } = await import('../../src/nudge-toast.js');
+    await flush();
+    const controls = ['+', '2x', '\u00bd', 'Max', '2x', '+', '-', '2x', '2x', 'Min'].map((label, i) => {
+      const b = document.createElement('button');
+      b.textContent = label;
+      b.className = i % 2 ? 'bet-amount-control' : 'bet-size';
+      document.body.appendChild(b);
+      return b;
+    });
+    const input = document.createElement('input');
+    input.setAttribute('data-test', 'input-game-amount');
+    document.body.appendChild(input);
+    const bet = document.createElement('button');
+    bet.setAttribute('data-test', 'bet-button');
+    bet.textContent = 'Bet';
+    document.body.appendChild(bet);
+
+    let t = 2_000_000;
+    for (const c of controls) {
+      expect(handleRapidClickTilt(c, (t += 80))).toBe(false);
+    }
+    expect(handleRapidClickTilt(input, (t += 80))).toBe(false);
+    expect(handleRapidClickTilt(bet, (t += 80))).toBe(false);
+    expect(document.getElementById('tiltcheck-lockdown-root')).toBeNull();
+    expect(currentNudgeText()).toBeNull();
+  });
+
+  it('first rapid trip is a nudge, not a lock', async () => {
+    createChromeMock();
+    const { handleRapidClickTilt } = await import('../../src/content.ts');
+    const { currentNudgeText } = await import('../../src/nudge-toast.js');
+    const { SOFT_NUDGE_TEXT, STANDARD_BURST_COUNT } = await import('../../src/rapid-click-ladder.js');
+    await flush();
     const btn = document.createElement('button');
-    btn.className = 'game-action-btn';
+    btn.className = 'spin-button';
+    btn.textContent = 'Spin';
+    document.body.appendChild(btn);
+    let t = 3_000_000;
+    for (let i = 0; i < STANDARD_BURST_COUNT; i++) {
+      expect(handleRapidClickTilt(btn, (t += 150))).toBe(false);
+    }
+    expect(currentNudgeText()).toBe(SOFT_NUDGE_TEXT);
+    expect(document.getElementById('tiltcheck-lockdown-root')).toBeNull();
+  });
+
+  it('default preset: nudge, louder nudge, then Touch Grass on the third trip', async () => {
+    createChromeMock();
+    const { handleRapidClickTilt } = await import('../../src/content.ts');
+    const { currentNudgeText } = await import('../../src/nudge-toast.js');
+    const ladder = await import('../../src/rapid-click-ladder.js');
+    await flush();
     const span = document.createElement('span');
     span.textContent = 'SPIN';
+    const btn = document.createElement('button');
+    btn.className = 'game-action-btn';
     btn.appendChild(span);
     document.body.appendChild(btn);
 
-    for (let i = 0; i < 4; i++) {
-      expect(handleRapidClickTilt(span)).toBe(false);
-    }
-    expect(handleRapidClickTilt(span)).toBe(true);
+    let t = 4_000_000;
+    const trip = () => {
+      let locked = false;
+      for (let i = 0; i < ladder.STANDARD_BURST_COUNT; i++) locked = handleRapidClickTilt(span, (t += 100));
+      t += ladder.STRIKE_COOLDOWN_MS + 1_000;
+      return locked;
+    };
+    expect(trip()).toBe(false);
+    expect(currentNudgeText()).toBe(ladder.SOFT_NUDGE_TEXT);
+    expect(trip()).toBe(false);
+    expect(currentNudgeText()).toBe(ladder.FINAL_NUDGE_TEXT);
+    expect(document.getElementById('tiltcheck-lockdown-root')).toBeNull();
+    expect(trip()).toBe(true);
     expect(document.getElementById('tiltcheck-lockdown-root')).toBeTruthy();
+    expect(document.querySelector('.tiltcheck-lockdown-reason')?.textContent).toBe(
+      'Three rapid-fire bet streaks in 10 minutes.'
+    );
+  });
+
+  it('one long mash counts as one trip, not three', async () => {
+    createChromeMock();
+    const { handleRapidClickTilt } = await import('../../src/content.ts');
+    await flush();
+    const btn = document.createElement('button');
+    btn.className = 'spin-button';
+    document.body.appendChild(btn);
+    let t = 5_000_000;
+    for (let i = 0; i < 40; i++) {
+      expect(handleRapidClickTilt(btn, (t += 100))).toBe(false);
+    }
+    expect(document.getElementById('tiltcheck-lockdown-root')).toBeNull();
+  });
+
+  it('hard-stops preset locks on the second trip', async () => {
+    createChromeMock({ tiltcheck_active_preset: 'hard_lockdown' });
+    const { handleRapidClickTilt } = await import('../../src/content.ts');
+    const ladder = await import('../../src/rapid-click-ladder.js');
+    for (let i = 0; i < 5; i++) await new Promise((r) => setTimeout(r, 0));
+    const btn = document.createElement('button');
+    btn.className = 'spin-button';
+    document.body.appendChild(btn);
+    let t = 6_000_000;
+    let locked = false;
+    for (let i = 0; i < ladder.STANDARD_BURST_COUNT; i++) locked = handleRapidClickTilt(btn, (t += 100));
+    expect(locked).toBe(false);
+    t += ladder.STRIKE_COOLDOWN_MS + 1_000;
+    for (let i = 0; i < ladder.STANDARD_BURST_COUNT; i++) locked = handleRapidClickTilt(btn, (t += 100));
+    expect(locked).toBe(true);
+    expect(document.getElementById('tiltcheck-lockdown-root')).toBeTruthy();
+  });
+
+  it('an outside rapid_clicking signal climbs the ladder instead of locking', async () => {
+    createChromeMock();
+    const { TILTCHECK_TILT_SIGNAL_EVENT } = await import('../../src/content.ts');
+    const { currentNudgeText } = await import('../../src/nudge-toast.js');
+    await flush();
+    window.dispatchEvent(new CustomEvent(TILTCHECK_TILT_SIGNAL_EVENT, { detail: { signal: 'rapid_clicking' } }));
+    expect(document.getElementById('tiltcheck-lockdown-root')).toBeNull();
+    expect(currentNudgeText()).toBe('Slow your clicks.');
   });
 
   it('responds to window-level tilt signal and trigger timeout events', async () => {
@@ -198,7 +322,7 @@ describe('core content script contracts', () => {
     );
     expect(document.getElementById('tiltcheck-lockdown-root')).toBeTruthy();
     expect(document.querySelector('.tiltcheck-lockdown-reason')?.textContent).toContain(
-      "You are down on consecutive spins and ramping stake size"
+      "That's chasing"
     );
 
     document.getElementById('tiltcheck-lockdown-root')?.remove();

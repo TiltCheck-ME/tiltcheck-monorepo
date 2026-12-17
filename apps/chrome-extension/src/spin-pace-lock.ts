@@ -1,4 +1,4 @@
-/* © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-08 */
+/* © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-12-17 */
 /**
  * spin-pace-lock.ts
  * Pacing circuit breaker for rapid betting / slot spin clicks.
@@ -7,10 +7,14 @@
 
 import { playAudioCue } from './audio-alerts.js';
 import { recordActivityFeedEvent } from './activity-feed.js';
+import { showNudge } from './nudge-toast.js';
+import { classifyClick, isClickHeavyGamePath } from './rapid-click-ladder.js';
 
 export const PACE_LOCK_MS = 2000;
 export const PACE_TICK_MS = 250;
-export const PACE_TOAST_TEXT = "Pacing lock active. Let the last spin settle before firing again.";
+export const PACE_TOAST_TEXT = 'Paused by ClickCheck: 2s between bets. Turn it off in TiltCheck settings.';
+/** Label stamped on every button ClickCheck pauses, so nothing is greyed out without a reason. */
+export const PACE_BUTTON_TITLE = 'Paused by ClickCheck (2s between bets). Turn it off in TiltCheck settings.';
 export const PACE_HOST_ID = 'tiltcheck-pace-host';
 
 export const SPIN_CONTROL_SELECTOR = [
@@ -69,6 +73,8 @@ export function findSpinControl(target: Element): HTMLElement | null {
 export type PaceLockHandle = {
   stop: () => void;
   lockUntil: () => number;
+  /** End the current pause right now and give every paused button back. */
+  releaseNow: () => void;
 };
 
 export function installSpinPaceLock(doc: Document = document): PaceLockHandle {
@@ -77,6 +83,7 @@ export function installSpinPaceLock(doc: Document = document): PaceLockHandle {
   let tickId: ReturnType<typeof setInterval> | null = null;
   let stopped = false;
   const priorDisabled = new Map<HTMLButtonElement, boolean>();
+  const priorTitle = new Map<HTMLButtonElement, string | null>();
 
   const host = doc.createElement('div');
   host.id = PACE_HOST_ID;
@@ -91,31 +98,20 @@ export function installSpinPaceLock(doc: Document = document): PaceLockHandle {
       align-items: center;
       justify-content: center;
       pointer-events: auto;
-      background: rgba(15, 17, 21, 0.88);
+      box-sizing: border-box;
+      background: rgba(15, 17, 21, 0.92);
+      border: 2px solid #17c3b2;
+      border-radius: 6px;
       color: #ffffff;
-      font: 700 1.25rem ui-monospace, monospace;
-    }
-    .toast {
-      position: fixed;
-      display: none;
-      left: 50%;
-      top: 1rem;
-      transform: translateX(-50%);
-      max-width: 22rem;
-      padding: 0.75rem 1rem;
-      pointer-events: none;
-      background: #0f1115;
-      color: #ffffff;
-      font: 600 0.875rem ui-monospace, monospace;
+      font: 700 0.95rem ui-monospace, monospace;
+      white-space: nowrap;
     }
   `;
 
   const chip = doc.createElement('div');
   chip.className = 'chip';
-  const toast = doc.createElement('div');
-  toast.className = 'toast';
-  toast.textContent = PACE_TOAST_TEXT;
-  shadow.append(style, chip, toast);
+  chip.title = PACE_BUTTON_TITLE;
+  shadow.append(style, chip);
   doc.body.append(host);
 
   const matches = (): HTMLElement[] => {
@@ -126,12 +122,18 @@ export function installSpinPaceLock(doc: Document = document): PaceLockHandle {
     return list;
   };
 
+  let explained = false;
   const showToast = (): void => {
-    toast.style.display = 'block';
+    if (explained) return;
+    explained = true;
+    showNudge(
+      { text: PACE_TOAST_TEXT, level: 'soft', durationMs: PACE_LOCK_MS + 2_000, actionLabel: 'Skip', onAction: () => release() },
+      doc
+    );
   };
 
   const hideToast = (): void => {
-    toast.style.display = 'none';
+    explained = false;
   };
 
   const placeChip = (target: Element): void => {
@@ -139,7 +141,7 @@ export function installSpinPaceLock(doc: Document = document): PaceLockHandle {
     chip.style.display = 'flex';
     chip.style.left = `${rect.left}px`;
     chip.style.top = `${rect.top}px`;
-    chip.style.width = `${Math.max(rect.width, 48)}px`;
+    chip.style.width = `${Math.max(rect.width, 96)}px`;
     chip.style.height = `${Math.max(rect.height, 32)}px`;
   };
 
@@ -149,9 +151,16 @@ export function installSpinPaceLock(doc: Document = document): PaceLockHandle {
       tickId = null;
     }
     for (const [button, wasDisabled] of priorDisabled) {
-      button.disabled = wasDisabled;
+      // Only undo what ClickCheck did. Never force a button back to disabled: the site may
+      // have enabled it during the pause, and a stale "disabled" leaves it greyed and dead.
+      if (!wasDisabled) button.disabled = false;
+      delete button.dataset.tiltcheckPaused;
+      const title = priorTitle.get(button);
+      if (title == null) button.removeAttribute('title');
+      else button.setAttribute('title', title);
     }
     priorDisabled.clear();
+    priorTitle.clear();
     chip.style.display = 'none';
     hideToast();
     anchor = null;
@@ -164,14 +173,19 @@ export function installSpinPaceLock(doc: Document = document): PaceLockHandle {
       release();
       return;
     }
-    chip.textContent = String(Math.ceil(left / 1000));
+    chip.textContent = `Paused ${Math.ceil(left / 1000)}s`;
     const current = matches();
     for (const el of current) {
       if (el instanceof HTMLButtonElement) {
         if (!priorDisabled.has(el)) {
-          priorDisabled.set(el, el.disabled);
+          // The site already disabled it: leave it to the site entirely.
+          if (el.disabled) continue;
+          priorDisabled.set(el, false);
         }
+        if (!priorTitle.has(el)) priorTitle.set(el, el.getAttribute('title'));
         el.disabled = true;
+        el.dataset.tiltcheckPaused = 'clickcheck';
+        el.setAttribute('title', PACE_BUTTON_TITLE);
       }
     }
     const liveAnchor = anchor && anchor.isConnected ? anchor : (current[0] ?? null);
@@ -209,6 +223,11 @@ export function installSpinPaceLock(doc: Document = document): PaceLockHandle {
     if (!(target instanceof Element)) return;
     const spin = findSpinControl(target);
     if (!spin) return;
+    // Click-heavy originals (Chicken, Mines...) need several clicks per round; a 2s brake
+    // there greys out Go / Cashout mid-round. The mash ladder counts their rounds instead.
+    if (isClickHeavyGamePath(doc.location?.pathname ?? '/')) return;
+    // Bet-size buttons (2x, half, max...) and Cashout are not bets.
+    if (classifyClick(target, doc.location?.pathname ?? '/') !== 'bet') return;
     if (Date.now() < lockUntil) {
       swallow(event);
       return;
@@ -240,5 +259,6 @@ export function installSpinPaceLock(doc: Document = document): PaceLockHandle {
   return {
     stop,
     lockUntil: () => lockUntil,
+    releaseNow: () => release(),
   };
 }

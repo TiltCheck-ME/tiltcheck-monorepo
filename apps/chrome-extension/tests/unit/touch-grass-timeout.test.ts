@@ -1,13 +1,15 @@
-/* © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-03 */
+/* © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-12-17 */
 /**
  * @vitest-environment jsdom
- * Touch Grass cover — pause-hub iframe + CSP fallback with blunt spotter tone.
+ * Touch Grass cover — pause-hub iframe (shown only once ready) + minimal copy.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  BREAK_MESSAGES,
-  CSP_FALLBACK_PROMPTS,
   HUB_IFRAME_ID,
+  LOCK_FOOT,
+  LOCK_HEADLINE,
+  LOCK_LABEL,
+  LOCK_TIP,
   resetTouchGrassTimeoutForTests,
   resolveTouchGrassHubOrigin,
   resolveTouchGrassHubUrl,
@@ -25,8 +27,8 @@ function dispatchHubReady(origin: string = resolveTouchGrassHubOrigin()): void {
   );
 }
 
-function fallbackList(): HTMLUListElement {
-  return document.querySelector('.tiltcheck-csp-fallback') as HTMLUListElement;
+function tipLine(): HTMLElement {
+  return document.querySelector('.tiltcheck-lockdown-tip') as HTMLElement;
 }
 
 afterEach(() => {
@@ -55,7 +57,7 @@ describe('triggerTouchGrassTimeout hub iframe', () => {
     const iframe = document.getElementById(HUB_IFRAME_ID) as HTMLIFrameElement;
     iframe.dispatchEvent(new Event('error'));
     expect(iframe.hidden).toBe(true);
-    expect(fallbackList().hidden).toBe(false);
+    expect(tipLine().textContent).toBe(LOCK_TIP);
     expect(document.getElementById('tiltcheck-lockdown-root')).toBeTruthy();
   });
 
@@ -89,10 +91,7 @@ describe('triggerTouchGrassTimeout hub iframe', () => {
     iframe.dispatchEvent(new Event('error'));
     expect(document.getElementById('lockdown-timer')).toBeTruthy();
     expect(iframe.hidden).toBe(true);
-    expect(fallbackList().hidden).toBe(false);
-    for (const prompt of CSP_FALLBACK_PROMPTS) {
-      expect(fallbackList().textContent).toContain(prompt);
-    }
+    expect(tipLine().textContent).toBe(LOCK_TIP);
   });
 
   it('does not treat iframe load as hub success after 4s', () => {
@@ -104,10 +103,7 @@ describe('triggerTouchGrassTimeout hub iframe', () => {
     expect(document.getElementById('tiltcheck-lockdown-root')).toBeTruthy();
     expect(document.getElementById('lockdown-timer')).toBeTruthy();
     expect(iframe.hidden).toBe(true);
-    expect(fallbackList().hidden).toBe(false);
-    for (const prompt of CSP_FALLBACK_PROMPTS) {
-      expect(fallbackList().textContent).toContain(prompt);
-    }
+    expect(tipLine().textContent).toBe(LOCK_TIP);
   });
 
   it('keeps the iframe when an origin-checked ready ping arrives within 4s', () => {
@@ -118,7 +114,7 @@ describe('triggerTouchGrassTimeout hub iframe', () => {
     dispatchHubReady();
     vi.advanceTimersByTime(4_000);
     expect(iframe.hidden).toBe(false);
-    expect(fallbackList().hidden).toBe(true);
+    expect(tipLine().textContent).toBe(LOCK_TIP);
     expect(document.getElementById('tiltcheck-lockdown-root')).toBeTruthy();
     expect(document.getElementById('lockdown-timer')).toBeTruthy();
   });
@@ -130,7 +126,7 @@ describe('triggerTouchGrassTimeout hub iframe', () => {
     vi.advanceTimersByTime(4_000);
     const iframe = document.getElementById(HUB_IFRAME_ID) as HTMLIFrameElement;
     expect(iframe.hidden).toBe(true);
-    expect(fallbackList().hidden).toBe(false);
+    expect(tipLine().textContent).toBe(LOCK_TIP);
   });
 
   it('forces fallback on iframe error even after a hub ready ping', () => {
@@ -139,41 +135,42 @@ describe('triggerTouchGrassTimeout hub iframe', () => {
     const iframe = document.getElementById(HUB_IFRAME_ID) as HTMLIFrameElement;
     iframe.dispatchEvent(new Event('error'));
     expect(iframe.hidden).toBe(true);
-    expect(fallbackList().hidden).toBe(false);
+    expect(tipLine().textContent).toBe(LOCK_TIP);
     expect(document.getElementById('tiltcheck-lockdown-root')).toBeTruthy();
     expect(document.getElementById('lockdown-timer')).toBeTruthy();
   });
 });
 
-describe('spotter tone and copy integrity', () => {
-  it('delivers witty blunt spotter messages without moralizing lecture', () => {
-    expect(BREAK_MESSAGES).toContain(
-      "You are down 60% in 9 minutes. You are not on a heater, you're chasing. Close the tab."
+describe('lock page copy', () => {
+  it('shows label, headline, the true reason, countdown, one tip, short footer', () => {
+    triggerTouchGrassTimeout('Three rapid-fire bet streaks in 10 minutes.');
+    const root = document.getElementById('tiltcheck-lockdown-root')!;
+    expect(root.querySelector('.tiltcheck-eyebrow')?.textContent).toBe(LOCK_LABEL);
+    expect(root.querySelector('.tiltcheck-lockdown-headline')?.textContent).toBe(LOCK_HEADLINE);
+    expect(root.querySelector('.tiltcheck-lockdown-reason')?.textContent).toBe(
+      'Three rapid-fire bet streaks in 10 minutes.'
     );
-    expect(BREAK_MESSAGES).toContain(
-      "Ed Craven doesn't need your rent money. Close the browser."
-    );
-    expect(BREAK_MESSAGES).toContain(
-      "That's 14 dead spins on Hacksaw. You already know how this movie ends."
-    );
-    expect(BREAK_MESSAGES).toContain(
-      "You're playing a 94.5% downgraded RTP tier on an offshore mirror thinking it's 96.5%."
-    );
-
-    // Verify absence of clinical/HR prefrontal cortex preaching
-    for (const msg of BREAK_MESSAGES) {
-      expect(msg).not.toMatch(/prefrontal cortex/i);
-      expect(msg).not.toMatch(/amygdala/i);
-      expect(msg).not.toMatch(/hijacked/i);
-    }
+    expect(root.querySelector('#lockdown-timer')).toBeTruthy();
+    expect(root.querySelectorAll('.tiltcheck-lockdown-tip').length).toBe(1);
+    expect(root.querySelector('.tiltcheck-lockdown-foot')?.textContent).toBe(LOCK_FOOT);
   });
 
-  it('renders spotter headline and spotter protocol footer', () => {
-    triggerTouchGrassTimeout("You are down 60% in 9 minutes. You are not on a heater, you're chasing. Close the tab.");
-    const root = document.getElementById('tiltcheck-lockdown-root');
-    expect(root?.querySelector('.tiltcheck-lockdown-headline')?.textContent).toBe('Hold up. Recalibrate.');
-    expect(root?.querySelector('.tiltcheck-signal-label')?.textContent).toBe('Spotter Signal');
-    expect(root?.querySelector('.tiltcheck-lockdown-foot')?.textContent).toContain('Spotter protocol active.');
+  it('never shows made-up stats or the old filler', () => {
+    triggerTouchGrassTimeout('Break requested.');
+    const text = document.getElementById('tiltcheck-lockdown-root')!.textContent ?? '';
+    expect(text).not.toMatch(/down \d+%/i);
+    expect(text).not.toMatch(/spotter/i);
+    expect(text).not.toMatch(/protocol/i);
+    expect(text).not.toMatch(/inhale/i);
+    expect(text).not.toMatch(/Recalibrate/);
+    expect(text).not.toMatch(/referral code/i);
+  });
+
+  it('keeps the hub iframe hidden until it pings ready', () => {
+    triggerTouchGrassTimeout('Break requested.');
+    const iframe = document.getElementById(HUB_IFRAME_ID) as HTMLIFrameElement;
+    expect(iframe.hidden).toBe(true);
+    dispatchHubReady();
+    expect(iframe.hidden).toBe(false);
   });
 });
-

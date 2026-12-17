@@ -2,6 +2,18 @@
 
 # Session Log
 
+## 2026-12-17 — fix(extension): no Touch Grass after two rounds; mash ladder, clear nudges, honest numbers (draft PR)
+
+- Bug: `content.ts` `handleRapidClickTilt` counted ANY button click (`closest('button, [role="button"]')`) and 5 in 1.5s went straight to the 2-minute lock, no warning. Chicken Go steps, Cashout and the 2x / half bet-size buttons all counted, so two rounds tripped it.
+- New `rapid-click-ladder.ts`: bet-size controls, inputs, Manual/Auto tabs and autobet panels never count; Cashout never counts. Click-heavy originals (Chicken, Mines, Keno, towers, Pump, HiLo, Blackjack, Video Poker) count round starts only (4 inside 8s = one trip). Other games count bet/spin clicks (6 inside 2s). One long mash = one trip (5s cooldown). Ladder over 10 minutes: trip 1 small nudge, trip 2 louder nudge, lock on trip 3 (Casual 4, Hard Lockdown 2). Outside `rapid_clicking` signals climb the same ladder.
+- Lock page trimmed to: Touch Grass / Hold up. / true reason / countdown / one tip / "Locked till zero." Removed the rotating break messages: the first one, "You are down 60% in 9 minutes", was hardcoded, not session data (others were invented stats too). Hub iframe stays hidden until it pings ready.
+- New shared `nudge-toast.ts`: top-center, large, high contrast, slide-in, max z-index, auto-hides (~10s) or close. Heater nudge and ClickCheck explainer use it.
+- Heater "You're up" now measures against the session-start balance, samples only on bet / round-start clicks, ignores blank or ambiguous balance text (blank used to parse as 0, so the next read looked like a win), and no longer reads any element whose class contains "balance". Skip also releases the ClickCheck pause.
+- ClickCheck 2s brake (`spin-pace-lock.ts`, on by default): no longer runs on click-heavy originals or bet-size buttons; paused buttons get a "Paused Ns" chip and a title; release never forces a button back to disabled (stale state left Stake's Go greyed and dead).
+- Chase-warning escalation no longer triggers the 2-minute lock (its loss read is the first balance change after the click, i.e. the stake debit); its own toast stays.
+- `core-options.ts`: activePreset and uiMode keys were never read from storage, so presets never reached content scripts. Fixed.
+- Tests added for all of the above. Not tried on live Stake in a real browser.
+
 ## 2026-12-17 — fix(extension): per-tile game matching on Stake; one-screen setup (draft PR)
 
 - Bug: with only Chicken / Mines picked, every Stake Originals tile was redacted. `collectBlockedNodes` also scans `[data-testid*="game"]`, which hits Stake's row/carousel wrappers. `haystackFromElement` then read the wrapper's whole `textContent` (all tile names, so "Mines" matched) and `tryAdd` fell back to `closest(... div)`, which is the wrapper itself, so the whole row became one placeholder. Same thing via `closest(... li, article)` when a row was an `li`.

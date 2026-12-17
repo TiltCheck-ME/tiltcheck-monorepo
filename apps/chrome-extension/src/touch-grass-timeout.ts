@@ -1,8 +1,10 @@
-/* © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-19 */
+/* © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-12-17 */
 
 /**
  * Touch Grass Timeout — fullscreen, non-dismissible pause until duration elapses.
- * 8s breathing pacer, 20s spotter guidance rotation, pause-hub iframe with CSP fallback.
+ * Minimal by design: label, headline, the true reason, countdown ring, one tip line.
+ * The pause-hub iframe only shows once the hub pings ready; otherwise the tip line stands alone.
+ * No stats on this page unless the caller passes a real one in `reason`.
  *
  * Risk: undismissable by design — future popup settings must require explicit opt-in
  * for duration and policy (accessibility + platform ToS posture).
@@ -22,11 +24,11 @@ export const TOUCH_GRASS_HUB_READY_SOURCE = 'TILTCHECK_TOUCH_GRASS';
 export const HUB_IFRAME_ID = 'tiltcheck-lockdown-hub';
 const HUB_IFRAME_LOAD_TIMEOUT_MS = 4_000;
 
-export const CSP_FALLBACK_PROMPTS: readonly string[] = [
-  'Stand up. Two minutes of legs, not clicking reels.',
-  'Get water. The house edge will still be there.',
-  'Text a friend who does not have a referral code.',
-];
+/** Lock page copy. Keep it short: one reason line, one tip line. */
+export const LOCK_LABEL = 'Touch Grass';
+export const LOCK_HEADLINE = 'Hold up.';
+export const LOCK_TIP = 'Get water. The house edge will still be there.';
+export const LOCK_FOOT = 'Locked till zero.';
 
 export function resolveTouchGrassHubUrl(origin: string = TOUCH_GRASS_HUB_ORIGIN): string {
   return `${origin}${TOUCH_GRASS_HUB_PAUSE_PATH}`;
@@ -52,25 +54,7 @@ function isTouchGrassHubReadyPing(event: MessageEvent, expectedOrigin: string): 
   return payload.source === TOUCH_GRASS_HUB_READY_SOURCE && payload.ready === true;
 }
 
-/** Forensic / mindfulness ticker cadence (ms). */
-export const MESSAGE_ROTATE_MS = 20_000;
-
-/** Fade between ticker lines (ms); keep shorter than MESSAGE_ROTATE_MS. */
-const MESSAGE_FADE_SWAP_MS = 450;
-
-export const BREAK_MESSAGES: readonly string[] = [
-  "You are down 60% in 9 minutes. You are not on a heater, you're chasing. Close the tab.",
-  "Ed Craven doesn't need your rent money. Close the browser.",
-  "That's 14 dead spins on Hacksaw. You already know how this movie ends.",
-  "You're playing a 94.5% downgraded RTP tier on an offshore mirror thinking it's 96.5%.",
-  "The bonus buy will not make you whole. Step back and breathe.",
-  "Turbo spinning through dead rolls only speeds up the house edge. Walk away for two minutes.",
-  "House telemetry loves rage clicking. Take your hand off the mouse.",
-  "Unclench your jaw, put the phone down, and drink some water. The reel can wait.",
-];
-
 const LOCKDOWN_ROOT_ID = 'tiltcheck-lockdown-root';
-const MESSAGE_EL_ID = 'tiltcheck-lockdown-message';
 const TIMER_ID = 'lockdown-timer';
 
 let overlayActive = false;
@@ -179,7 +163,7 @@ function injectLockdownStyles(root: HTMLElement): void {
       display: flex;
       align-items: center;
       justify-content: center;
-      margin: 2rem 0;
+      margin: 1rem 0 1.5rem;
     }
 
     .tiltcheck-breath-pacer {
@@ -217,42 +201,6 @@ function injectLockdownStyles(root: HTMLElement): void {
       }
     }
 
-    #${LOCKDOWN_ROOT_ID} .tiltcheck-breath-hint {
-      position: absolute;
-      bottom: -2.25rem;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 18rem;
-      font-size: 0.625rem;
-      opacity: 0.55;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.55);
-    }
-
-    #${LOCKDOWN_ROOT_ID} .tiltcheck-signal-label {
-      font-size: 0.625rem;
-      font-weight: 800;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: rgba(255, 74, 74, 0.65);
-      margin-bottom: 0.5rem;
-      align-self: stretch;
-      text-align: left;
-    }
-
-    #${MESSAGE_EL_ID} {
-      font-size: 0.875rem;
-      line-height: 1.5;
-      margin: 0;
-      text-align: left;
-      min-height: 4.5em;
-      align-self: stretch;
-      color: rgba(245, 245, 245, 0.94);
-      transition: opacity 0.45s ease;
-    }
-
     #${HUB_IFRAME_ID} {
       width: 100%;
       max-width: 32rem;
@@ -263,12 +211,9 @@ function injectLockdownStyles(root: HTMLElement): void {
       pointer-events: auto;
     }
 
-    #${LOCKDOWN_ROOT_ID} .tiltcheck-csp-fallback {
-      align-self: stretch;
-      text-align: left;
-      margin: 0 0 1rem;
-      padding: 0 0 0 1.1rem;
-      color: rgba(245, 245, 245, 0.94);
+    #${LOCKDOWN_ROOT_ID} .tiltcheck-lockdown-tip {
+      margin: 0 0 0.5rem;
+      color: rgba(245, 245, 245, 0.85);
       font-size: 0.875rem;
       line-height: 1.5;
     }
@@ -308,7 +253,7 @@ export function triggerTouchGrassTimeout(reason: string, durationMs: number = TO
   root.setAttribute('aria-modal', 'true');
   root.setAttribute(
     'aria-label',
-    'Touch Grass timeout — session pause with breathing pacer and rotating guidance'
+    'Touch Grass timeout'
   );
 
   injectLockdownStyles(root);
@@ -318,11 +263,11 @@ export function triggerTouchGrassTimeout(reason: string, durationMs: number = TO
 
   const eyebrow = document.createElement('div');
   eyebrow.className = 'tiltcheck-eyebrow';
-  eyebrow.textContent = 'Touch Grass Timeout';
+  eyebrow.textContent = LOCK_LABEL;
 
   const headline = document.createElement('h1');
   headline.className = 'tiltcheck-lockdown-headline';
-  headline.textContent = 'Hold up. Recalibrate.';
+  headline.textContent = LOCK_HEADLINE;
 
   const reasonEl = document.createElement('p');
   reasonEl.className = 'tiltcheck-lockdown-reason';
@@ -340,28 +285,13 @@ export function triggerTouchGrassTimeout(reason: string, durationMs: number = TO
   timerWrap.setAttribute('aria-live', 'polite');
   timerWrap.setAttribute('aria-atomic', 'true');
 
-  const breathHint = document.createElement('div');
-  breathHint.className = 'tiltcheck-breath-hint';
-  breathHint.textContent = 'Inhale as the ring expands — exhale as it releases.';
-
-  const signalLabel = document.createElement('div');
-  signalLabel.className = 'tiltcheck-signal-label';
-  signalLabel.textContent = 'Spotter Signal';
-
-  const messageRegion = document.createElement('div');
-  messageRegion.className = 'tiltcheck-signal-region';
-  messageRegion.setAttribute('role', 'region');
-  messageRegion.setAttribute('aria-label', 'System message updates every 20 seconds');
-
-  const messageEl = document.createElement('p');
-  messageEl.id = MESSAGE_EL_ID;
-  messageEl.setAttribute('aria-live', 'off');
-  messageEl.textContent = BREAK_MESSAGES[0] ?? '';
+  const tip = document.createElement('p');
+  tip.className = 'tiltcheck-lockdown-tip';
+  tip.textContent = LOCK_TIP;
 
   const foot = document.createElement('p');
   foot.className = 'tiltcheck-lockdown-foot';
-  foot.textContent =
-    'This tab stays locked until the countdown hits zero. No dismiss. Spotter protocol active.';
+  foot.textContent = LOCK_FOOT;
 
   const hubOrigin = resolveTouchGrassHubOrigin();
   const iframe = document.createElement('iframe');
@@ -369,30 +299,18 @@ export function triggerTouchGrassTimeout(reason: string, durationMs: number = TO
   iframe.title = 'Touch Grass games hub';
   iframe.src = resolveTouchGrassHubUrl(hubOrigin);
   iframe.referrerPolicy = 'no-referrer';
-
-  const fallbackList = document.createElement('ul');
-  fallbackList.className = 'tiltcheck-csp-fallback';
-  fallbackList.hidden = true;
-  fallbackList.setAttribute('aria-label', 'Local pause prompts');
-  for (const prompt of CSP_FALLBACK_PROMPTS) {
-    const item = document.createElement('li');
-    item.textContent = prompt;
-    fallbackList.appendChild(item);
-  }
+  // Hidden until the hub proves it loaded; no empty box on screen.
+  iframe.hidden = true;
 
   stage.appendChild(breathRing);
   stage.appendChild(timerWrap);
-  stage.appendChild(breathHint);
 
   inner.appendChild(eyebrow);
   inner.appendChild(headline);
-  inner.appendChild(reasonEl);
+  if (reason.trim()) inner.appendChild(reasonEl);
   inner.appendChild(stage);
+  inner.appendChild(tip);
   inner.appendChild(iframe);
-  inner.appendChild(fallbackList);
-  messageRegion.appendChild(messageEl);
-  inner.appendChild(signalLabel);
-  inner.appendChild(messageRegion);
   inner.appendChild(foot);
   root.appendChild(inner);
   document.body.appendChild(root);
@@ -427,7 +345,6 @@ export function triggerTouchGrassTimeout(reason: string, durationMs: number = TO
     }
     iframe.hidden = true;
     iframe.setAttribute('aria-hidden', 'true');
-    fallbackList.hidden = false;
   };
 
   const onHubMessage = (event: MessageEvent) => {
@@ -442,6 +359,8 @@ export function triggerTouchGrassTimeout(reason: string, durationMs: number = TO
       clearTimeout(hubLoadTimeoutId);
       hubLoadTimeoutId = null;
     }
+    iframe.hidden = false;
+    iframe.removeAttribute('aria-hidden');
   };
 
   overlayHubMessageListener = onHubMessage;
@@ -458,32 +377,6 @@ export function triggerTouchGrassTimeout(reason: string, durationMs: number = TO
     }
   }, HUB_IFRAME_LOAD_TIMEOUT_MS);
 
-  let messageIndex = 0;
-  let pendingFadeTimeout: ReturnType<typeof setTimeout> | null = null;
-
-  const clearPendingFade = () => {
-    if (pendingFadeTimeout !== null) {
-      clearTimeout(pendingFadeTimeout);
-      pendingFadeTimeout = null;
-    }
-  };
-
-  const messageRotateIntervalId = window.setInterval(() => {
-    if (!document.getElementById(LOCKDOWN_ROOT_ID) || !messageEl.isConnected) {
-      clearInterval(messageRotateIntervalId);
-      return;
-    }
-    messageIndex = (messageIndex + 1) % BREAK_MESSAGES.length;
-    messageEl.style.opacity = '0';
-    clearPendingFade();
-    pendingFadeTimeout = window.setTimeout(() => {
-      pendingFadeTimeout = null;
-      if (!messageEl.isConnected) return;
-      messageEl.textContent = BREAK_MESSAGES[messageIndex] ?? '';
-      messageEl.style.opacity = '1';
-    }, MESSAGE_FADE_SWAP_MS);
-  }, MESSAGE_ROTATE_MS);
-
   let countdownIntervalId: ReturnType<typeof setInterval> | null = null;
   const started = Date.now();
 
@@ -498,8 +391,6 @@ export function triggerTouchGrassTimeout(reason: string, durationMs: number = TO
     }
     window.removeEventListener('message', onHubMessage);
     overlayHubMessageListener = null;
-    clearInterval(messageRotateIntervalId);
-    clearPendingFade();
     root.remove();
     document.removeEventListener('keydown', stopBlocking, captureOpts);
     blockBettingUI(false);

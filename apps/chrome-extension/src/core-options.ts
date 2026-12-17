@@ -1,4 +1,4 @@
-/* © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-08 */
+/* © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-12-17 */
 
 /**
  * Core circuit-breaker settings (chrome.storage.local).
@@ -233,6 +233,9 @@ export async function loadCoreCircuitBreakerOptions(): Promise<CoreCircuitBreake
       TILTCHECK_AUDIO_ALERTS_VOLUME_KEY,
       TILTCHECK_DEFAULT_BET_BREAKER_ENABLED_KEY,
       TILTCHECK_BASE_STAKE_THRESHOLD_KEY,
+      // Were missing, so activePreset / uiMode always fell back to defaults.
+      TILTCHECK_UI_MODE_KEY,
+      TILTCHECK_ACTIVE_PRESET_KEY,
       'riskLevel',
     ]);
 
