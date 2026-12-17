@@ -1,6 +1,7 @@
-/* © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-13 */
+/* © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-12-17 */
 /**
- * Game Blocker — Game block / category block for the Chrome Extension.`r`n * Blocks games on the user's tab only. This is a browser-level game block, not a casino-registered lock.
+ * Game Blocker — Game block / category block for the Chrome Extension.
+ * Blocks games on the user's tab only. This is a browser-level game block, not a casino-registered lock.
  *
  * Fetches the user's ForbiddenGamesProfile from the TiltCheck API, then watches
  * the casino DOM for matching game launchers, providers, and casino hostnames.
@@ -16,7 +17,7 @@
 
 import { EXT_CONFIG, isBackendFeatureEnabled } from './config.js';
 import type { ForbiddenGamesProfile, GameCategory } from '@tiltcheck/types';
-import { CATEGORY_KEYWORDS } from './exclusion-taxonomy.js';
+import { CATEGORY_KEYWORDS, matchExclusion } from './exclusion-taxonomy.js';
 
 const OVERLAY_ID = 'tiltcheck-game-block-overlay';
 const POLL_INTERVAL_MS = 3000;
@@ -150,11 +151,10 @@ export class GameBlocker {
 
   private matchCategory(slug: string): BlockMatch | null {
     if (!this.profile) return null;
-    const lower = slug.toLowerCase();
-
     for (const cat of this.profile.blockedCategories) {
-      const keywords = CATEGORY_SLUGS[cat] ?? [];
-      if (keywords.some((kw) => lower.includes(kw))) {
+      if (!(CATEGORY_SLUGS[cat]?.length)) continue;
+      // Token match: "mines" must not hit "determines", "slot" must not hit "slotted-banner-id".
+      if (matchExclusion(slug, [], [cat])) {
         const entry = this.profile.exclusions.find((e) => e.category === cat) ?? null;
         return { gameId: null, category: cat, provider: null, casino: null, reason: entry?.reason ?? null };
       }

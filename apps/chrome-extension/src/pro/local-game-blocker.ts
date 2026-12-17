@@ -1,8 +1,9 @@
-/* © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-13 */
+/* © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-12-17 */
 
 /**
  * User-configured game/category filter. Nothing is blocked until the popup list is armed.
  * Core content.ts installs this. Clicks on matching lobby tiles are swallowed.
+ * Matching is per tile: a row, carousel, or section holding several games is never redacted as one.
  */
 
 import {
@@ -17,6 +18,7 @@ import {
   haystackFromElement,
   haystackFromLocation,
   matchExclusion,
+  resolveGameTile,
   type ExclusionHit,
   type GameCategory,
 } from '../exclusion-taxonomy.js';
@@ -55,12 +57,19 @@ export class LocalGameBlocker {
     const target = event.target;
     if (!(target instanceof Element)) return;
     if (isInsideTiltcheckSafetyRoot(target)) return;
+    if (target.closest(`[${SANITIZED_ATTR}]`)) {
+      // Already redacted tile: keep it dead.
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation();
+      return;
+    }
     const hit = matchExclusion(haystackFromElement(target), this.blockedSlugs, this.blockedCategories);
     if (!hit) return;
     event.preventDefault();
     event.stopPropagation();
     event.stopImmediatePropagation();
-    const card = target.closest('a, button, [role="button"], article, li, div');
+    const card = resolveGameTile(target);
     if (card instanceof HTMLElement) {
       this.sanitizeNode(card, hit.value);
     }
@@ -195,9 +204,11 @@ export class LocalGameBlocker {
       if (!el || !(el instanceof HTMLElement)) return;
       if (isInsideTiltcheckSafetyRoot(el)) return;
       if (el.closest(`#${LOCAL_OVERLAY_ID}`)) return;
-      const card = el.closest('a, button, [role="button"], article, li, div') as HTMLElement | null;
+      // Redact the one tile, never the row around it.
+      const card = resolveGameTile(el);
+      if (!(card instanceof HTMLElement)) return;
       if (!buckets.has(key)) buckets.set(key, new Set());
-      buckets.get(key)?.add(card ?? el);
+      buckets.get(key)?.add(card);
     };
 
     const consider = (el: Element) => {
@@ -300,7 +311,7 @@ export class LocalGameBlocker {
     overlay.id = LOCAL_OVERLAY_ID;
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
-    overlay.setAttribute('aria-label', `Access denied: ${slug} is on your exclusion list`);
+    overlay.setAttribute('aria-label', `${slug} is on your list`);
     Object.assign(overlay.style, {
       position: 'fixed',
       inset: '0',
@@ -317,13 +328,13 @@ export class LocalGameBlocker {
 
     overlay.innerHTML = `
       <div style="max-width: 420px; text-align: center; border: 1px solid #333; border-radius: 12px; padding: 32px 24px; background: #111;">
-        <div style="color: #ff4a4a; font-size: 11px; font-weight: 800; letter-spacing: 0.2em; margin-bottom: 12px;">STRATEGIC FILTER</div>
-        <h2 style="margin: 0 0 12px; font-size: 22px; font-weight: 900; color: #fff;">Access denied.</h2>
+        <div style="color: #ff4a4a; font-size: 11px; font-weight: 800; letter-spacing: 0.2em; margin-bottom: 12px;">YOUR LIST</div>
+        <h2 style="margin: 0 0 12px; font-size: 22px; font-weight: 900; color: #fff;">Not this one.</h2>
         <p style="margin: 0 0 8px; font-size: 14px; line-height: 1.5; color: #aaa;">
-          <strong style="color: #ff4a4a;">${slug}</strong> is on your local exclusion list.
+          <strong style="color: #ff4a4a;">${slug}</strong> is on your list. You put it there.
         </p>
         <p style="margin: 0 0 20px; font-size: 12px; line-height: 1.45; color: #666;">
-          You put this on your list. It does not click. Edit the list in the extension Settings tab.
+          Change it in the TiltCheck popup, under Settings.
         </p>
         <button type="button" id="tiltcheck-local-block-back" style="
           background: transparent;

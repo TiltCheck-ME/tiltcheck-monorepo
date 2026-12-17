@@ -1,4 +1,4 @@
-// © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-19
+// © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-12-17
 import {
   EXT_CONFIG,
   WORKER_ROUTES,
@@ -1334,10 +1334,19 @@ function setTouchGrassControlsEnabled(enabled: boolean): void {
   if (fieldset) fieldset.disabled = !enabled;
 }
 
+/** Chips stay tappable either way; a paused list just says so. Tapping a game turns it back on. */
 function setGameBlockControlsEnabled(enabled: boolean): void {
-  const container = $<HTMLDivElement>('game-block-controls-container');
-  container.style.opacity = enabled ? '1' : '0.45';
-  container.style.pointerEvents = enabled ? 'auto' : 'none';
+  const note = document.getElementById('game-block-paused-note');
+  if (note) note.style.display = enabled ? 'none' : 'block';
+}
+
+/** Picking a game is the opt-in. Flip the master switch on if it was off. */
+async function ensureGameBlockOn(): Promise<void> {
+  const toggle = $<HTMLInputElement>('game-block-master-toggle');
+  if (toggle.checked) return;
+  toggle.checked = true;
+  await saveGameBlockOptIn(true);
+  setGameBlockControlsEnabled(true);
 }
 
 function syncRiskSliderUi(value: number): void {
@@ -1351,7 +1360,7 @@ function syncRiskSliderUi(value: number): void {
 function renderSlugRegistry(): void {
   const registry = $('slug-registry');
   if (guardSlugs.length === 0) {
-    registry.innerHTML = '<span class="guard-note" style="margin:0">No slugs on the list.</span>';
+    registry.innerHTML = '';
   } else {
     registry.innerHTML = guardSlugs
       .map(
@@ -1844,12 +1853,12 @@ function initGuardSettingsPanel(): void {
     const enabled = (e.target as HTMLInputElement).checked;
     await saveGameBlockOptIn(enabled);
     setGameBlockControlsEnabled(enabled);
-    toast(enabled ? 'Strategic filters on.' : 'Strategic filters off.');
+    toast(enabled ? 'List on.' : 'List paused.');
   });
 
   document.querySelectorAll<HTMLButtonElement>('.slug-chip[data-slug]').forEach((btn) => {
     btn.addEventListener('click', async () => {
-      if (!$<HTMLInputElement>('game-block-master-toggle').checked) return;
+      await ensureGameBlockOn();
       const slug = btn.dataset['slug'] ?? '';
       guardSlugs = toggleSlugInList(guardSlugs, slug);
       await saveBlockedGames(guardSlugs);
@@ -1859,35 +1868,39 @@ function initGuardSettingsPanel(): void {
 
   document.querySelectorAll<HTMLButtonElement>('.slug-chip[data-category]').forEach((btn) => {
     btn.addEventListener('click', async () => {
-      if (!$<HTMLInputElement>('game-block-master-toggle').checked) return;
+      await ensureGameBlockOn();
       const category = btn.dataset['category'] ?? '';
       guardCategories = toggleCategoryInList(guardCategories, category);
       await saveBlockedCategories(guardCategories);
       renderSlugRegistry();
       const label = GAME_EXCLUSION_CATEGORY_LABELS[category as GameCategory] ?? category;
-      toast(guardCategories.includes(category as GameCategory) ? `${label} blocked.` : `${label} unblocked.`);
+      toast(guardCategories.includes(category as GameCategory) ? `${label}: off the menu.` : `${label}: back on.`);
     });
   });
 
-  $('btn-add-slug').addEventListener('click', async () => {
-    if (!$<HTMLInputElement>('game-block-master-toggle').checked) return;
+  const addTypedSlug = async () => {
     const input = $<HTMLInputElement>('custom-slug-input');
     const next = addCustomSlug(guardSlugs, input.value);
     if (next.length === guardSlugs.length) {
-      toast('Invalid slug. Use letters and numbers only.', true);
+      toast(input.value.trim() ? 'Already on it, or not a game name.' : 'Type a game name first.', true);
       return;
     }
+    await ensureGameBlockOn();
     guardSlugs = next;
     input.value = '';
     await saveBlockedGames(guardSlugs);
     renderSlugRegistry();
-    toast('Slug added.');
+    toast('Added.');
+  };
+  $('btn-add-slug').addEventListener('click', () => void addTypedSlug());
+  $<HTMLInputElement>('custom-slug-input').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') void addTypedSlug();
   });
 
   $('slug-registry').addEventListener('click', async (e) => {
     const target = e.target as HTMLElement;
     const remove = target.closest<HTMLButtonElement>('[data-remove-slug]');
-    if (!remove || !$<HTMLInputElement>('game-block-master-toggle').checked) return;
+    if (!remove) return;
     const slug = remove.dataset['removeSlug'] ?? '';
     guardSlugs = guardSlugs.filter((s) => s !== slug);
     await saveBlockedGames(guardSlugs);
@@ -2194,21 +2207,28 @@ function initOnboardingWizard(): void {
 
   if (!overlay) return;
 
-  const stepDots = [
-    overlay.querySelector('.step-dot[data-step="1"]'),
-    overlay.querySelector('.step-dot[data-step="2"]'),
-    overlay.querySelector('.step-dot[data-step="3"]'),
-  ];
-
-  const stepPanels = [
-    document.getElementById('onboarding-step-1'),
-    document.getElementById('onboarding-step-2'),
-    document.getElementById('onboarding-step-3'),
-  ];
-
-  let currentStep = 1;
   let selectedStyle: PlayerPreset = 'bag_securer';
   let selectedTiltTrigger = 'chasing';
+  let pickedCategories: GameCategory[] = [];
+  let pickedSlugs: string[] = [];
+
+  function renderPicks() {
+    document.querySelectorAll<HTMLButtonElement>('#onboarding-category-grid [data-onboard-category]').forEach((btn) => {
+      const cat = btn.dataset['onboardCategory'] ?? '';
+      const on = pickedCategories.includes(cat as GameCategory);
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    const registry = document.getElementById('onboarding-slug-registry');
+    if (registry) {
+      registry.innerHTML = pickedSlugs
+        .map(
+          (slug) =>
+            `<span class="registry-chip">${slug}<button type="button" data-onboard-remove-slug="${slug}" aria-label="Remove ${slug}">×</button></span>`
+        )
+        .join('');
+    }
+  }
 
   function updateWizardQuizUi() {
     document.querySelectorAll('#quiz-group-style .quiz-option-btn').forEach(btn => {
@@ -2220,41 +2240,16 @@ function initOnboardingWizard(): void {
       const val = (btn as HTMLElement).dataset['value'];
       btn.classList.toggle('active', val === selectedTiltTrigger);
     });
-
-    const summaryPreset = document.getElementById('wizard-summary-preset');
-    if (summaryPreset) {
-      summaryPreset.textContent = PLAYER_PRESETS[selectedStyle]?.name ?? 'Bag Securer';
-    }
-
-    const summaryDefense = document.getElementById('wizard-summary-defense');
-    if (summaryDefense) {
-      if (selectedTiltTrigger === 'chasing') {
-        summaryDefense.textContent = 'Loss Chase & Deposit Barrier';
-      } else if (selectedTiltTrigger === 'giveback') {
-        summaryDefense.textContent = 'Profit Lock Ratchet & Goals';
-      } else {
-        summaryDefense.textContent = 'Default Bet Breaker ($0.50 Threshold)';
-      }
-    }
   }
 
-  function showStep(stepNum: number) {
-    currentStep = Math.max(1, Math.min(3, stepNum));
-    stepPanels.forEach((panel, idx) => {
-      if (panel) {
-        panel.style.display = idx + 1 === currentStep ? 'block' : 'none';
-      }
-    });
-    stepDots.forEach((dot, idx) => {
-      dot?.classList.toggle('active', idx + 1 === currentStep);
-    });
-    if (currentStep === 2 || currentStep === 3) {
-      updateWizardQuizUi();
-    }
-  }
-
-  function openWizard(startStep = 1) {
-    showStep(startStep);
+  async function openWizard() {
+    const current = await loadGameBlockUiState();
+    pickedCategories = [...current.categories];
+    pickedSlugs = [...current.slugs];
+    renderPicks();
+    updateWizardQuizUi();
+    const more = document.getElementById('onboarding-more') as HTMLDetailsElement | null;
+    if (more) more.open = false;
     overlay.style.display = 'flex';
     document.body.classList.add('has-modal');
     document.body.scrollTop = 0;
@@ -2269,7 +2264,7 @@ function initOnboardingWizard(): void {
 
   btnTutorial?.addEventListener('click', (e) => {
     e.preventDefault();
-    openWizard(1);
+    void openWizard();
   });
 
   btnClose?.addEventListener('click', (e) => {
@@ -2277,14 +2272,35 @@ function initOnboardingWizard(): void {
     closeWizard();
   });
 
-  stepDots.forEach((dot, idx) => {
-    dot?.addEventListener('click', () => showStep(idx + 1));
+  document.querySelectorAll<HTMLButtonElement>('#onboarding-category-grid [data-onboard-category]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      pickedCategories = toggleCategoryInList(pickedCategories, btn.dataset['onboardCategory'] ?? '');
+      renderPicks();
+    });
   });
 
-  document.getElementById('btn-step-1-next')?.addEventListener('click', () => showStep(2));
-  document.getElementById('btn-step-2-back')?.addEventListener('click', () => showStep(1));
-  document.getElementById('btn-step-2-next')?.addEventListener('click', () => showStep(3));
-  document.getElementById('btn-step-3-back')?.addEventListener('click', () => showStep(2));
+  const addOnboardingSlug = () => {
+    const input = document.getElementById('onboarding-slug-input') as HTMLInputElement | null;
+    if (!input) return;
+    const next = addCustomSlug(pickedSlugs, input.value);
+    if (next.length === pickedSlugs.length) {
+      if (input.value.trim()) toast('Already on it, or not a game name.', true);
+      return;
+    }
+    pickedSlugs = next;
+    input.value = '';
+    renderPicks();
+  };
+  document.getElementById('btn-onboarding-add-slug')?.addEventListener('click', addOnboardingSlug);
+  document.getElementById('onboarding-slug-input')?.addEventListener('keydown', (e) => {
+    if ((e as KeyboardEvent).key === 'Enter') addOnboardingSlug();
+  });
+  document.getElementById('onboarding-slug-registry')?.addEventListener('click', (e) => {
+    const remove = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-onboard-remove-slug]');
+    if (!remove) return;
+    pickedSlugs = pickedSlugs.filter((s) => s !== remove.dataset['onboardRemoveSlug']);
+    renderPicks();
+  });
 
   document.querySelectorAll('#quiz-group-style .quiz-option-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -2306,6 +2322,11 @@ function initOnboardingWizard(): void {
     });
   });
 
+  document.getElementById('btn-onboarding-skip')?.addEventListener('click', async () => {
+    await saveOnboardingCompleted(true);
+    closeWizard();
+  });
+
   document.getElementById('btn-finish-onboarding')?.addEventListener('click', async () => {
     await applyPlayerPreset(selectedStyle);
 
@@ -2319,17 +2340,25 @@ function initOnboardingWizard(): void {
       await saveBaseStakeThreshold(0.50);
     }
 
+    // The games the user picked are the opt-in. Saved after the preset so a preset never overwrites them.
+    await saveBlockedCategories(pickedCategories);
+    await saveBlockedGames(pickedSlugs);
+    if (pickedCategories.length > 0 || pickedSlugs.length > 0) {
+      await saveGameBlockOptIn(true);
+    }
+
     await saveOnboardingCompleted(true);
     await setUiMode('easy');
     await renderEasyModeState();
     void refreshGuardSettingsUi();
     closeWizard();
-    toast('TiltCheck checks active. Welcome to Easy Mode.');
+    const count = pickedCategories.length + pickedSlugs.length;
+    toast(count > 0 ? `Saved. ${count} off the menu.` : 'Saved. Add games any time in Settings.');
   });
 
   void loadOnboardingCompleted().then((completed) => {
     if (!completed) {
-      openWizard(1);
+      void openWizard();
     }
   });
 }
@@ -2586,7 +2615,7 @@ async function init() {
     toast('Activity feed cleared.');
   });
 
-  // Settings gear opens Guards tab (local circuit breaker + strategic filters)
+  // Settings gear opens the Settings tab (game list first, everything else under More)
   $('btn-settings').addEventListener('click', () => {
     void setUiMode('pro');
     activateTab('block');

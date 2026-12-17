@@ -1,4 +1,4 @@
-/* © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-08 */
+/* © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-12-17 */
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -35,21 +35,39 @@ describe('Easy Mode, Presets & 24H Emergency Cooldown', () => {
     expect(popupHtml).toContain('Lock for 24 Hours');
   });
 
-  it('integrates 2-question quiz in onboarding walkthrough and forbids the word "leak"', () => {
+  it('first run is one short screen: pick games, add one, Done; the quiz sits under More', () => {
     expect(popupHtml).toContain('id="onboarding-overlay"');
     expect(popupHtml).toContain('id="onboarding-step-1"');
-    expect(popupHtml).toContain('id="onboarding-step-2"');
-    expect(popupHtml).toContain('id="onboarding-step-3"');
-    expect(popupHtml).toContain('What is your primary play style?');
-    expect(popupHtml).toContain('What rinses you the most or triggers your tilt?');
-    expect(popupHtml).toContain('id="btn-finish-onboarding"');
+    expect(popupHtml).not.toContain('id="onboarding-step-2"');
+    expect(popupHtml).not.toContain('id="onboarding-step-3"');
+    expect(popupHtml).toContain('<h2>What wrecks you?</h2>');
+    expect(popupHtml).toContain('id="onboarding-category-grid"');
+    expect(popupHtml).toContain('data-onboard-category="chicken_mines"');
+    expect(popupHtml).toContain('id="onboarding-slug-input"');
+    expect(popupHtml).toContain('id="btn-finish-onboarding">Done</button>');
+    expect(popupHtml).toContain('id="btn-onboarding-skip"');
 
-    // Verify user constraint: never use the word "leak" in onboarding copy
     const onboardingSection = popupHtml.substring(
       popupHtml.indexOf('id="onboarding-overlay"'),
-      popupHtml.indexOf('id="toast"')
+      popupHtml.indexOf('<!-- ===== EMERGENCY COOLDOWN MODAL')
     );
+    const moreStart = onboardingSection.indexOf('<details class="setup-more" id="onboarding-more">');
+    const moreEnd = onboardingSection.indexOf('</details>', moreStart);
+    expect(moreStart).toBeGreaterThan(-1);
+    const more = onboardingSection.slice(moreStart, moreEnd);
+    expect(more).toContain('id="quiz-group-style"');
+    expect(more).toContain('id="quiz-group-tilt"');
+
+    // Visible copy outside More stays short and plain.
+    const visible = (onboardingSection.slice(0, moreStart) + onboardingSection.slice(moreEnd))
+      .replace(/<[^>]*>/g, ' ')
+      .replace(/\s+/g, ' ');
+    expect(visible.split(' ').filter(Boolean).length).toBeLessThan(60);
     expect(onboardingSection.toLowerCase()).not.toContain('leak');
+    expect(onboardingSection).not.toMatch(/\b(HUD|DOM|velocity|router)\b/);
+
+    expect(popupTs).toContain('data-onboard-remove-slug');
+    expect(popupTs).toContain('saveGameBlockOptIn(true)');
   });
 
   it('wires Easy Mode functions and listeners in popup.ts', () => {
