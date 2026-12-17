@@ -80,7 +80,16 @@ function gameRefKey(el: Element): string | null {
   const id = el.getAttribute('data-game-id') ?? el.getAttribute('data-game') ?? el.getAttribute('data-game-name');
   if (id) return `game:${id.trim().toLowerCase()}`;
   const href = el.getAttribute('href');
-  if (href && !href.startsWith('#') && !href.startsWith('javascript:')) return `href:${href.trim().toLowerCase()}`;
+  if (href && !href.startsWith('#') && !href.startsWith('javascript:')) {
+    // Same game linked twice in one tile (image link + name link, ?tab=info) still counts as one game.
+    let path = href.trim().toLowerCase();
+    try {
+      path = new URL(path, 'https://placeholder.invalid').pathname.replace(/\/+$/, '');
+    } catch {
+      // keep raw href
+    }
+    return `href:${path}`;
+  }
   return null;
 }
 

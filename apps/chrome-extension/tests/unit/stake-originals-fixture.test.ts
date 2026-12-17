@@ -161,4 +161,18 @@ describe('Stake Originals row with only Chicken / Mines armed', () => {
     expect(document.querySelector('ul.games-grid')?.getAttribute('data-tiltcheck-local-blocked')).toBeNull();
     blocker.destroy();
   });
+
+  it('a tile that links the same game twice is still one tile', async () => {
+    document.body.innerHTML = `
+      <div class="row">
+        <div class="tile"><a href="/casino/games/mines"><img alt="Mines" /></a><a href="/casino/games/mines?tab=info">Mines</a></div>
+        <div class="tile"><a href="/casino/games/dice"><img alt="Dice" /></a><a href="/casino/games/dice?tab=info">Dice</a></div>
+      </div>`;
+    const blocker = await armChickenMines();
+    await blocker.init();
+    expect(document.querySelectorAll('a[href^="/casino/games/dice"]')).toHaveLength(2);
+    expect(document.querySelectorAll('a[href^="/casino/games/mines"]')).toHaveLength(0);
+    expect(document.querySelector('.row')?.getAttribute('data-tiltcheck-local-blocked')).toBeNull();
+    blocker.destroy();
+  });
 });
