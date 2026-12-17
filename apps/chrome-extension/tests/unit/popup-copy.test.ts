@@ -1,4 +1,4 @@
-/* © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-13 */
+/* © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-12-17 */
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -156,5 +156,33 @@ describe('popup guest-first copy', () => {
       const text = literal.replace(/<[^>]*>/g, ' ').replace(/\$\{[^}]*\}/g, ' ');
       expect(text, literal).not.toMatch(banned);
     }
+  });
+
+  it('Settings opens on the game list; everything else is under More', () => {
+    const panelStart = popupHtml.indexOf('<div id="panel-block" class="panel active">');
+    const firstSection = popupHtml.indexOf('<section', panelStart);
+    expect(popupHtml.slice(firstSection, firstSection + 80)).toContain('id="strategic-filter-panel"');
+    expect(popupHtml).toContain('<h3>Games that wreck you</h3>');
+
+    const moreStart = popupHtml.indexOf('<details class="setup-more" id="settings-more">');
+    const moreEnd = popupHtml.indexOf('</details>', popupHtml.indexOf('id="exclusion-loading"'));
+    expect(moreStart).toBeGreaterThan(firstSection);
+    const more = popupHtml.slice(moreStart, moreEnd);
+    for (const id of ['touch-grass-panel', 'default-bet-breaker-panel', 'deposit-barrier-panel', 'client-seed-manager-panel', 'beta-panel', 'server-exclusions']) {
+      expect(more, id).toContain(`id="${id}"`);
+    }
+
+    // Master switch and quick adds live under the list's own More.
+    const listMore = popupHtml.slice(
+      popupHtml.indexOf('id="game-block-more"'),
+      popupHtml.indexOf('</details>', popupHtml.indexOf('id="game-block-more"')),
+    );
+    expect(listMore).toContain('id="game-block-master-toggle"');
+    expect(listMore).toContain('id="slug-quick-grid"');
+    expect(listMore).toContain('class="rg-signpost"');
+
+    // Tapping a game is the opt-in; chips are never dead.
+    expect(popupTs).toContain('ensureGameBlockOn');
+    expect(popupHtml).not.toContain('id="game-block-controls-container" style="opacity:0.45');
   });
 });

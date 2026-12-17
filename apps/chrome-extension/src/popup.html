@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-19 -->
+<!-- © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-12-17 -->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -697,6 +697,22 @@
       background: rgba(255, 74, 74, 0.14);
       color: #ff9a9a;
     }
+    .setup-more { margin-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 8px; }
+    .setup-more > summary {
+      cursor: pointer;
+      list-style: none;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 0;
+    }
+    .setup-more > summary::-webkit-details-marker { display: none; }
+    .setup-more > summary::before { content: '+ '; }
+    .setup-more[open] > summary::before { content: '- '; }
+    .setup-more[open] > summary { margin-bottom: 8px; }
+    .setup-lead { font-size: 12px; color: var(--muted); line-height: 1.4; margin: 0 0 10px; }
     .slug-add-row { display: flex; gap: 6px; margin-bottom: 8px; }
     .slug-add-row input { flex: 1; font-family: var(--mono); font-size: 11px; }
     .slug-add-row .btn { flex-shrink: 0; padding: 8px 12px; }
@@ -2141,6 +2157,55 @@
 <!-- ===== SETTINGS PANEL ===== -->
 <div id="panel-block" class="panel active">
 
+  <section class="guard-panel" id="strategic-filter-panel">
+    <h3>Games that wreck you</h3>
+    <p class="setup-lead">Tap one. It stops clicking on casino tabs.</p>
+    <div id="game-block-controls-container">
+      <div class="slug-grid" id="category-quick-grid">
+        <button type="button" class="slug-chip" data-category="chicken_mines">Chicken / Mines</button>
+        <button type="button" class="slug-chip" data-category="crash">Crash</button>
+        <button type="button" class="slug-chip" data-category="slots">Slots</button>
+        <button type="button" class="slug-chip" data-category="table_games">Table games</button>
+        <button type="button" class="slug-chip" data-category="live_dealer">Live dealer</button>
+        <button type="button" class="slug-chip" data-category="bonus_buy">Bonus buy</button>
+      </div>
+      <div class="slug-add-row">
+        <input type="text" id="custom-slug-input" placeholder="Add a game, e.g. plinko" aria-label="Add a game" autocomplete="off" />
+        <button type="button" class="btn btn-ghost" id="btn-add-slug">Add</button>
+      </div>
+      <div class="slug-registry" id="slug-registry" aria-label="Games on your list"></div>
+      <p class="guard-note" id="game-block-paused-note" style="display:none; margin-top:8px;">List is paused. Tap a game to turn it back on.</p>
+    </div>
+    <details class="setup-more" id="game-block-more">
+      <summary>More</summary>
+      <label class="guard-opt-row" for="game-block-master-toggle">
+        <input type="checkbox" id="game-block-master-toggle" />
+        <span>List on. Uncheck to pause it.</span>
+      </label>
+      <p class="guard-note" style="margin-top:10px; margin-bottom:8px;">Quick adds</p>
+      <div class="slug-grid" id="slug-quick-grid">
+        <button type="button" class="slug-chip" data-slug="plinko">Plinko</button>
+        <button type="button" class="slug-chip" data-slug="dice">Dice</button>
+        <button type="button" class="slug-chip" data-slug="keno">Keno</button>
+      </div>
+      <p class="guard-note">Nothing goes on the list unless you put it there. Matches by game link or name.</p>
+      <div class="rg-signpost" style="margin-top:14px; padding:10px 12px; background:rgba(23,195,178,0.06); border:1px solid rgba(23,195,178,0.2); border-radius:4px; font-size:11px; line-height:1.45; color:var(--muted);">
+        <strong style="color:var(--text); display:block; margin-bottom:4px;">Want a real ban?</strong>
+        This list lives in your browser. For an official self-exclusion or someone to talk to:
+        <div style="margin-top:6px; display:flex; flex-wrap:wrap; gap:8px;">
+          <a href="https://www.ncpgambling.org/" target="_blank" rel="noopener noreferrer" style="color:var(--teal);">NCPG (US)</a>
+          <span style="color:var(--border);">·</span>
+          <a href="tel:18004262537" style="color:var(--teal);">1-800-GAMBLER</a>
+          <span style="color:var(--border);">·</span>
+          <a href="https://www.gamstop.co.uk/" target="_blank" rel="noopener noreferrer" style="color:var(--teal);">GAMSTOP (UK)</a>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <details class="setup-more" id="settings-more">
+    <summary>More settings</summary>
+
   <section class="guard-panel" id="touch-grass-panel">
     <h3>ClickCheck (Spin Delay)</h3>
     <p class="guard-policy">
@@ -2354,51 +2419,6 @@
     </div>
   </section>
 
-  <section class="guard-panel" id="strategic-filter-panel">
-    <h3>Strategic Filters</h3>
-    <p class="guard-policy">
-      Your list. Categories and individual games you add do not click on casino tabs.
-      Chicken first if that is the hole. Slots stay playable until you add them.
-    </p>
-    <label class="guard-opt-row" for="game-block-master-toggle">
-      <input type="checkbox" id="game-block-master-toggle" />
-      <span>Arm local exclusion. I pick the games. TiltCheck does not guess.</span>
-    </label>
-    <div id="game-block-controls-container" style="opacity:0.45; pointer-events:none;">
-      <p class="guard-note" style="margin-top:0; margin-bottom:8px;">Categories</p>
-      <div class="slug-grid" id="category-quick-grid">
-        <button type="button" class="slug-chip" data-category="chicken_mines">Chicken / Mines</button>
-        <button type="button" class="slug-chip" data-category="crash">Crash</button>
-        <button type="button" class="slug-chip" data-category="slots">Slots</button>
-        <button type="button" class="slug-chip" data-category="table_games">Table games</button>
-        <button type="button" class="slug-chip" data-category="live_dealer">Live dealer</button>
-        <button type="button" class="slug-chip" data-category="bonus_buy">Bonus buy</button>
-      </div>
-      <p class="guard-note" style="margin-top:10px; margin-bottom:8px;">Individual games</p>
-      <div class="slug-grid" id="slug-quick-grid">
-        <button type="button" class="slug-chip" data-slug="plinko">Plinko</button>
-        <button type="button" class="slug-chip" data-slug="dice">Dice</button>
-        <button type="button" class="slug-chip" data-slug="keno">Keno</button>
-      </div>
-      <div class="slug-add-row">
-        <input type="text" id="custom-slug-input" placeholder="one game slug, e.g. chicken-road" autocomplete="off" />
-        <button type="button" class="btn btn-ghost" id="btn-add-slug">Add</button>
-      </div>
-      <div class="slug-registry" id="slug-registry" aria-label="Active blocked game slugs"></div>
-          <div class="rg-signpost" style="margin-top:14px; padding:10px 12px; background:rgba(23,195,178,0.06); border:1px solid rgba(23,195,178,0.2); border-radius:4px; font-size:11px; line-height:1.45; color:var(--muted);">
-        <strong style="color:var(--text); display:block; margin-bottom:4px;">Need an operator-enforced ban?</strong>
-        Browser filters and wallet locks are harm-reduction tools on your device, not regulatory exclusion. For official self-exclusion registers or helpline support:
-        <div style="margin-top:6px; display:flex; flex-wrap:wrap; gap:8px;">
-          <a href="https://www.ncpgambling.org/" target="_blank" rel="noopener noreferrer" style="color:var(--teal);">NCPG (US)</a>
-          <span style="color:var(--border);">·</span>
-          <a href="tel:18004262537" style="color:var(--teal);">1-800-GAMBLER</a>
-          <span style="color:var(--border);">·</span>
-          <a href="https://www.gamstop.co.uk/" target="_blank" rel="noopener noreferrer" style="color:var(--teal);">GAMSTOP (UK)</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <section class="guard-panel" id="audio-alerts-panel">
     <h3>Spotter Sound Alerts</h3>
     <p class="guard-policy">
@@ -2448,7 +2468,7 @@
 
   <hr />
 
-  <p id="server-exclusions-off" style="display:none; margin-bottom:12px; font-size:11px; color:var(--muted);">Synced exclusions are not available yet. The filters above work in this browser without an account.</p>
+  <p id="server-exclusions-off" style="display:none; margin-bottom:12px; font-size:11px; color:var(--muted);">Synced lists are not live yet. Your list above works without an account.</p>
 
   <div id="server-exclusions">
   <div class="section-head">
@@ -2472,6 +2492,8 @@
     <div class="spinner" style="margin:0 auto;"></div>
   </div>
   </div>
+
+  </details>
 
 </div>
 
@@ -2564,118 +2586,73 @@
   </div>
 </div>
 
-<!-- ===== ONBOARDING WIZARD MODAL ===== -->
+<!-- ===== ONBOARDING (single screen) ===== -->
 <div id="onboarding-overlay" class="onboarding-overlay" style="display:none;">
   <div class="onboarding-card">
     <div class="onboarding-header">
-      <div class="onboarding-step-indicator">
-        <span class="step-dot active" data-step="1"></span>
-        <span class="step-dot" data-step="2"></span>
-        <span class="step-dot" data-step="3"></span>
-      </div>
-      <button type="button" class="onboarding-close-btn" id="btn-close-onboarding" title="Close Guide">&times;</button>
+      <img src="icons/icon48.png" width="28" height="28" style="border-radius:6px;" alt="TiltCheck" />
+      <button type="button" class="onboarding-close-btn" id="btn-close-onboarding" title="Close">&times;</button>
     </div>
 
-    <!-- Step 1: Welcome & Philosophy -->
     <div class="onboarding-step" id="onboarding-step-1">
-      <div style="display:flex; align-items:center; gap:10px;">
-        <img src="icons/icon48.png" width="36" height="36" style="border-radius:8px;" alt="TiltCheck" />
-        <div>
-          <h2>Welcome to TiltCheck</h2>
-          <p class="onboarding-tagline">Client-side brakes and checks for casino players.</p>
-        </div>
-      </div>
-      <div class="onboarding-features">
-        <div class="feature-item">
-          <strong>Zero Custody:</strong> We never hold keys, passwords, or casino funds. 100% in-browser harm reduction.
-        </div>
-        <div class="feature-item">
-          <strong>ClickCheck:</strong> Mandatory 2s pause between clicks to break the auto-spin daze.
-        </div>
-        <div class="feature-item">
-          <strong>Live Session Radar:</strong> Spots fast drains, flags dead-spin streaks, and rotates your casino fairness seeds.
-        </div>
-      </div>
-      <div class="onboarding-actions">
-        <button type="button" class="btn btn-primary" id="btn-step-1-next">Set Up My Checks &rarr;</button>
-      </div>
-    </div>
+      <h2>What wrecks you?</h2>
+      <p class="onboarding-tagline">Tap it. It stops clicking on casino tabs. You can change it later.</p>
 
-    <!-- Step 2: 2-Question Setup Quiz -->
-    <div class="onboarding-step" id="onboarding-step-2" style="display:none;">
-      <h2>Personalized Setup</h2>
-      <p class="onboarding-tagline">Answer 2 quick questions to configure your in-browser checks:</p>
+      <div class="slug-grid" id="onboarding-category-grid" style="margin-top:12px;">
+        <button type="button" class="slug-chip" data-onboard-category="chicken_mines">Chicken / Mines</button>
+        <button type="button" class="slug-chip" data-onboard-category="crash">Crash</button>
+        <button type="button" class="slug-chip" data-onboard-category="slots">Slots</button>
+        <button type="button" class="slug-chip" data-onboard-category="table_games">Table games</button>
+        <button type="button" class="slug-chip" data-onboard-category="live_dealer">Live dealer</button>
+        <button type="button" class="slug-chip" data-onboard-category="bonus_buy">Bonus buy</button>
+      </div>
 
-      <div class="wizard-quiz-wrap">
-        <div class="quiz-question-box">
-          <div class="quiz-question-title">1. What is your primary play style?</div>
-          <div class="quiz-options-group" id="quiz-group-style">
-            <button type="button" class="quiz-option-btn" data-value="casual">
-              <span class="quiz-opt-title">Casual &amp; Low Stakes</span>
-              <span class="quiz-opt-desc">Wage Clock, sound cues &amp; SpinCheck.</span>
-            </button>
-            <button type="button" class="quiz-option-btn active" data-value="bag_securer">
-              <span class="quiz-opt-title">Bag Securer &amp; Cashouts</span>
-              <span class="quiz-opt-desc">Cashier barrier on, PocketCheck payout lock, 15% WinCheck.</span>
-            </button>
-            <button type="button" class="quiz-option-btn" data-value="hard_lockdown">
-              <span class="quiz-opt-title">High Volatility / De-risking</span>
-              <span class="quiz-opt-desc">Zero reload churn, fast 40% tilt freeze, strict locks.</span>
-            </button>
+      <div class="slug-add-row">
+        <input type="text" id="onboarding-slug-input" placeholder="Add a game, e.g. plinko" aria-label="Add a game" autocomplete="off" />
+        <button type="button" class="btn btn-ghost" id="btn-onboarding-add-slug">Add</button>
+      </div>
+      <div class="slug-registry" id="onboarding-slug-registry" aria-label="Games you added"></div>
+
+      <details class="setup-more" id="onboarding-more">
+        <summary>More</summary>
+        <p class="setup-lead">Done also turns on a few basics. Pick what fits. All of it lives in Settings later.</p>
+        <div class="wizard-quiz-wrap">
+          <div class="quiz-question-box">
+            <div class="quiz-question-title">How do you play?</div>
+            <div class="quiz-options-group" id="quiz-group-style">
+              <button type="button" class="quiz-option-btn" data-value="casual">
+                <span class="quiz-opt-title">Small bets, just vibing</span>
+              </button>
+              <button type="button" class="quiz-option-btn active" data-value="bag_securer">
+                <span class="quiz-opt-title">I want to cash out more</span>
+              </button>
+              <button type="button" class="quiz-option-btn" data-value="hard_lockdown">
+                <span class="quiz-opt-title">Big swings. Need hard stops.</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="quiz-question-box" style="margin-top:12px;">
+            <div class="quiz-question-title">What gets you?</div>
+            <div class="quiz-options-group" id="quiz-group-tilt">
+              <button type="button" class="quiz-option-btn active" data-value="chasing">
+                <span class="quiz-opt-title">Chasing losses</span>
+              </button>
+              <button type="button" class="quiz-option-btn" data-value="giveback">
+                <span class="quiz-opt-title">Giving the win back</span>
+              </button>
+              <button type="button" class="quiz-option-btn" data-value="accidental">
+                <span class="quiz-opt-title">Big bet loaded by default</span>
+              </button>
+            </div>
           </div>
         </div>
-
-        <div class="quiz-question-box" style="margin-top:12px;">
-          <div class="quiz-question-title">2. What rinses you the most or triggers your tilt?</div>
-          <div class="quiz-options-group" id="quiz-group-tilt">
-            <button type="button" class="quiz-option-btn active" data-value="chasing">
-              <span class="quiz-opt-title">Chasing losses after a bad streak</span>
-              <span class="quiz-opt-desc">Engages Deposit Barrier &amp; rapid tilt freeze.</span>
-            </button>
-            <button type="button" class="quiz-option-btn" data-value="giveback">
-              <span class="quiz-opt-title">Giving back big wins (not cashing out)</span>
-              <span class="quiz-opt-desc">Engages WinCheck profit skimmer &amp; cashout goals.</span>
-            </button>
-            <button type="button" class="quiz-option-btn" data-value="accidental">
-              <span class="quiz-opt-title">Accidental high bets on game load</span>
-              <span class="quiz-opt-desc">Engages SpinCheck default bet breaker ($0.50 threshold).</span>
-            </button>
-          </div>
-        </div>
-      </div>
+        <p class="guard-note" style="margin-top:10px;">Runs in your browser. No keys, no passwords, no funds held.</p>
+      </details>
 
       <div class="onboarding-actions" style="margin-top:14px;">
-        <button type="button" class="btn btn-ghost" id="btn-step-2-back">&larr; Back</button>
-        <button type="button" class="btn btn-primary" id="btn-step-2-next">Review Checks &rarr;</button>
-      </div>
-    </div>
-
-    <!-- Step 3: Setup Confirmation & Launch -->
-    <div class="onboarding-step" id="onboarding-step-3" style="display:none;">
-      <h2>Checks Configured</h2>
-      <p class="onboarding-tagline">Here is your active session configuration:</p>
-
-      <div class="wizard-summary-card">
-        <div class="summary-row">
-          <span class="summary-label">Selected Preset</span>
-          <span class="summary-value" id="wizard-summary-preset">Bag Securer</span>
-        </div>
-        <div class="summary-row">
-          <span class="summary-label">Main checks</span>
-          <span class="summary-value" id="wizard-summary-defense">Loss Chase &amp; Deposit Barrier</span>
-        </div>
-        <div class="summary-row">
-          <span class="summary-label">Interface Mode</span>
-          <span class="summary-value" style="color:var(--teal);">Easy Mode (Default)</span>
-        </div>
-        <p style="font-size:10.5px; color:var(--muted); line-height:1.4; margin-top:10px;">
-          All checks run purely on your device. You can toggle between Easy and Pro mode at any time using the header toggle.
-        </p>
-      </div>
-
-      <div class="onboarding-actions">
-        <button type="button" class="btn btn-ghost" id="btn-step-3-back">&larr; Back</button>
-        <button type="button" class="btn btn-primary" id="btn-finish-onboarding">Activate Checks &amp; Finish &rarr;</button>
+        <button type="button" class="btn btn-ghost" id="btn-onboarding-skip">Skip</button>
+        <button type="button" class="btn btn-primary" id="btn-finish-onboarding">Done</button>
       </div>
     </div>
   </div>

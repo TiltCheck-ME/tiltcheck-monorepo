@@ -1,6 +1,14 @@
-<!-- © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-30 -->
+<!-- © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-12-17 -->
 
 # Session Log
+
+## 2026-12-17 — fix(extension): per-tile game matching on Stake; one-screen setup (draft PR)
+
+- Bug: with only Chicken / Mines picked, every Stake Originals tile was redacted. `collectBlockedNodes` also scans `[data-testid*="game"]`, which hits Stake's row/carousel wrappers. `haystackFromElement` then read the wrapper's whole `textContent` (all tile names, so "Mines" matched) and `tryAdd` fell back to `closest(... div)`, which is the wrapper itself, so the whole row became one placeholder. Same thing via `closest(... li, article)` when a row was an `li`.
+- Fix (`exclusion-taxonomy.ts`): `resolveGameTile` returns the one tile an element belongs to, or null when that candidate holds more than one game link/id. Haystack prefers href path + data-game attributes + the tile's own alt/aria-label; visible text only when there is no link or id. Keywords and user slugs match on token edges (`mines` no longer hits `determines`, `table` keyword replaced by `table-games`). URL haystack is path + query, no host.
+- `local-game-blocker.ts` redacts the resolved tile only (no `div` fallback) and keeps clicks on already-redacted tiles dead. `game-blocker.ts` category match uses the same token matcher. Block overlay copy shortened.
+- Popup: first run is one screen (What wrecks you? category chips, add-a-game, Done, Skip). Play-style and tilt questions moved under a closed More. Settings opens on "Games that wreck you"; tapping a chip turns the list on. Master switch, quick adds, and the GAMSTOP/NCPG/1-800-GAMBLER signpost sit under the list's More; every other Settings section sits under "More settings". No feature removed.
+- Tests: new Stake Originals + nuts.gg/Bink-style fixtures, token-boundary cases, setup-screen structure. Not tried on live Stake in a real browser.
 
 ## 2026-11-30 — fix(pages): tighter homepage rhythm and clearer tool jobs
 
