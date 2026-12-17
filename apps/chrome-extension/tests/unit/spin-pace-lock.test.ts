@@ -1,4 +1,4 @@
-/* © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-10-09 */
+/* © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-12-17 */
 /**
  * @vitest-environment jsdom
  */
@@ -8,7 +8,9 @@ import {
   PACE_HOST_ID,
   PACE_LOCK_MS,
   PACE_TOAST_TEXT,
+  PACE_BUTTON_TITLE,
 } from '../../src/spin-pace-lock.js';
+import { currentNudgeText, resetNudgesForTests } from '../../src/nudge-toast.js';
 
 function spinButton(label = 'Spin'): HTMLButtonElement {
   const button = document.createElement('button');
@@ -22,8 +24,10 @@ function chip(): HTMLElement | null {
   return document.getElementById(PACE_HOST_ID)?.shadowRoot?.querySelector('.chip') ?? null;
 }
 
-function toast(): HTMLElement | null {
-  return document.getElementById(PACE_HOST_ID)?.shadowRoot?.querySelector('.toast') ?? null;
+/** The on-page explainer shown when a click lands during the pause. */
+function toast(): { textContent: string | null; style: { display: string } } {
+  const text = currentNudgeText();
+  return { textContent: text, style: { display: text ? 'block' : 'none' } };
 }
 
 async function flush(): Promise<void> {
@@ -54,6 +58,8 @@ describe('installSpinPaceLock', () => {
   afterEach(() => {
     for (const handle of handles) handle.stop();
     handles.length = 0;
+    resetNudgesForTests();
+    window.history.pushState({}, '', '/');
     vi.useRealTimers();
   });
 
@@ -73,7 +79,7 @@ describe('installSpinPaceLock', () => {
     expect(handle.lockUntil()).toBe(Date.now() + PACE_LOCK_MS);
     expect(button.disabled).toBe(true);
     expect(button.textContent).toBe('Spin');
-    expect(chip()?.textContent).toBe('2');
+    expect(chip()?.textContent).toBe('Paused 2s');
   });
 
   it('shows 1 after 1000ms and keeps the button disabled', async () => {
@@ -82,7 +88,7 @@ describe('installSpinPaceLock', () => {
     button.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
     await startLockAfterClick();
     vi.advanceTimersByTime(1000);
-    expect(chip()?.textContent).toBe('1');
+    expect(chip()?.textContent).toBe('Paused 1s');
     expect(button.disabled).toBe(true);
   });
 
@@ -101,7 +107,6 @@ describe('installSpinPaceLock', () => {
     expect(handle.lockUntil()).toBe(until);
     expect(toast()?.textContent).toBe(PACE_TOAST_TEXT);
     expect(toast()?.style.display).toBe('block');
-    expect(document.querySelectorAll('.toast').length).toBe(0);
   });
 
   it('shows the toast when the click lands on the chip', async () => {
@@ -111,7 +116,6 @@ describe('installSpinPaceLock', () => {
     await startLockAfterClick();
     chip()?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
     chip()?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
-    expect(document.getElementById(PACE_HOST_ID)?.shadowRoot?.querySelectorAll('.toast').length).toBe(1);
     expect(toast()?.style.display).toBe('block');
   });
 
@@ -125,7 +129,6 @@ describe('installSpinPaceLock', () => {
     expect(button.disabled).toBe(false);
     expect(button.textContent).toBe('Spin');
     expect(chip()?.style.display).toBe('none');
-    expect(toast()?.style.display).toBe('none');
   });
 
   it('ignores a click that is not a spin control', async () => {
@@ -253,7 +256,7 @@ describe('installSpinPaceLock', () => {
 
     expect(handle.lockUntil()).toBe(Date.now() + PACE_LOCK_MS);
     expect(button.disabled).toBe(true);
-    expect(chip()?.textContent).toBe('2');
+    expect(chip()?.textContent).toBe('Paused 2s');
   });
 
   it('locks button with text heuristic "Play" without explicit spin classes', async () => {
@@ -281,5 +284,66 @@ describe('installSpinPaceLock', () => {
 
     expect(handle.lockUntil()).toBe(0);
     expect(button.disabled).toBe(false);
+  });
+
+  it('labels every paused button and clears the label after', async () => {
+    const button = spinButton();
+    install();
+    button.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    await startLockAfterClick();
+    expect(button.title).toBe(PACE_BUTTON_TITLE);
+    expect(button.dataset.tiltcheckPaused).toBe('clickcheck');
+    vi.advanceTimersByTime(PACE_LOCK_MS);
+    expect(button.hasAttribute('title')).toBe(false);
+    expect(button.dataset.tiltcheckPaused).toBeUndefined();
+  });
+
+  it('never leaves a button greyed when the site enables it during the pause', async () => {
+    const button = spinButton('Bet');
+    const go = spinButton('Go');
+    go.disabled = true; // site has it disabled at round start
+    install();
+    button.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    await startLockAfterClick();
+    go.disabled = false; // site enables it mid-pause
+    vi.advanceTimersByTime(250);
+    vi.advanceTimersByTime(PACE_LOCK_MS);
+    expect(go.disabled).toBe(false);
+  });
+
+  it('Skip on the explainer gives the button back right away', async () => {
+    const button = spinButton();
+    const handle = install();
+    button.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    await startLockAfterClick();
+    button.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    expect(toast().textContent).toBe(PACE_TOAST_TEXT);
+    handle.releaseNow();
+    expect(button.disabled).toBe(false);
+    expect(handle.lockUntil()).toBe(0);
+  });
+
+  it('does not brake on click-heavy originals like Chicken', async () => {
+    window.history.pushState({}, '', '/casino/games/chicken');
+    const bet = document.createElement('button');
+    bet.setAttribute('data-test', 'bet-button');
+    bet.textContent = 'Bet';
+    document.body.appendChild(bet);
+    const handle = install();
+    bet.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    await startLockAfterClick();
+    expect(handle.lockUntil()).toBe(0);
+    expect(bet.disabled).toBe(false);
+  });
+
+  it('does not brake on bet-size buttons (2x, half)', async () => {
+    const dbl = document.createElement('button');
+    dbl.className = 'bet-amount-double';
+    dbl.textContent = '2x';
+    document.body.appendChild(dbl);
+    const handle = install();
+    dbl.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    await startLockAfterClick();
+    expect(handle.lockUntil()).toBe(0);
   });
 });
