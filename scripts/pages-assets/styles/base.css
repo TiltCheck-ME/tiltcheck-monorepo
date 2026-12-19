@@ -3731,3 +3731,44 @@ a.home-flow__title:focus-visible {
 .tool-card__meta .public-page-card__title {
   margin: 0;
 }
+
+/* /bookmark/: TiltCheck bookmark install page. */
+.bm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0.75rem 0 0.25rem;
+}
+.bm-drag {
+  cursor: grab;
+}
+.bm-steps li {
+  margin-bottom: 1rem;
+}
+.bm-shot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 9rem;
+  margin: 0.6rem 0 0.4rem;
+  padding: 1rem;
+  border: 1px dashed rgba(23, 195, 178, 0.45);
+  border-radius: 10px;
+  color: #94a3b8;
+  font-size: 0.85rem;
+  text-align: center;
+}
+.bm-code summary {
+  cursor: pointer;
+  color: #17c3b2;
+  margin-top: 1rem;
+}
+.bm-code textarea {
+  width: 100%;
+  margin-top: 0.5rem;
+  background: #000;
+  color: #e8eee8;
+  border: 1px solid #283347;
+  font: 0.75rem/1.4 var(--font-mono, ui-monospace, monospace);
+  word-break: break-all;
+}

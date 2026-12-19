@@ -12,6 +12,7 @@
   ],
   "scripts": {
     "build": "node build.js",
+    "build:bookmark": "node scripts/build-bookmark.mjs",
     "build:tsc": "tsc",
     "dev": "node build.js --watch",
     "zip": "node scripts/package-extension-zip.mjs",
