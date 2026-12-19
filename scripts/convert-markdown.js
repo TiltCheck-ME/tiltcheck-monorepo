@@ -7,6 +7,7 @@
  * - `/cooldown`, `/casinos`, `/nudges`, `/autovault` are real Pages routes
  * - `/tools/auto-vault` redirects to `/autovault` so the old footer href still lands
  * - `/touch-grass` redirects to `/nudges` so old links and the Pro overlay still land
+ * - `/bookmark/` installs the TiltCheck bookmark (no extension)
  * - `/docs/*` specs from markdown
  *
  * Project Pages require relative asset paths — never "/styles/...".
@@ -1539,7 +1540,7 @@ function buildDashboardPage() {
       </div>
     </div>
 
-    <p class="dash-note">No extension yet? <a href="${href(depth, 'extension.html')}">Get it here</a>.</p>
+    <p class="dash-note">No extension yet? <a href="${href(depth, 'extension.html')}">Get it here</a>, or <a href="${dirHref(depth, 'bookmark')}">use the bookmark</a> on Stake and Stake.us.</p>
   </div>
   <script>
     (function() {
@@ -1560,6 +1561,128 @@ function buildDashboardPage() {
     description: 'Where each TiltCheck tool is set up.',
     depth: 'docs',
     current: 'dashboard',
+    body: content,
+  });
+}
+
+// TiltCheck bookmark (bookmarklet). Built by apps/chrome-extension/scripts/build-bookmark.mjs;
+// this reads the committed copy so the Pages job needs no extension build.
+const BOOKMARK_SOURCE_PATH = path.join(__dirname, 'pages-assets/bookmark/tiltcheck-bookmark.min.js');
+
+/** Same escaping as build-bookmark.mjs toBookmarkletUrl: only %, #, line breaks and tabs. */
+function bookmarkletUrl() {
+  const raw = fs.readFileSync(BOOKMARK_SOURCE_PATH, 'utf8');
+  const code = raw.replace(/^\/\/[^\n]*\n/, '').trim();
+  const body = code.replace(/[%#\r\n\t]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0'));
+  return `javascript:${body};void 0`;
+}
+
+function buildBookmarkPage() {
+  const depth = 'docs';
+  const url = bookmarkletUrl();
+  const shot = (id, label) =>
+    `<div class="bm-shot" data-screenshot="${id}" role="img" aria-label="Screenshot placeholder: ${escapeHtml(label)}">Screenshot goes here: ${escapeHtml(label)}</div>`;
+  const tools = [
+    ['ClickCheck', '2-second pause after each bet. A "Paused 2s" chip says why. Nothing gets stuck greyed out.'],
+    ['Mash nudges', 'Mash the bet button and it nudges, then nudges louder, then Touch Grass for two minutes. Bet size, 2x, Max and Cashout never count.'],
+    ['Nope List', 'Pick game types or titles. Their tiles stop working and their pages get covered.'],
+    ['Sneaky Bet Alert', 'Bet over your line and it stops the click until you say yes.'],
+    ['Keep the Win', 'Cancel on a pending withdrawal stays off.'],
+    ['Win Skim', 'After a win, it tells you how much to move to the Vault. You move it.'],
+  ];
+  const toolList = tools
+    .map(([n, b]) => `<li><strong>${escapeHtml(n)}</strong>: ${escapeHtml(b)}</li>`)
+    .join('\n        ');
+
+  const content = `<main class="cooldown-page bm-page">
+  <div class="cooldown-panel dash-panel">
+    <p class="brand-eyebrow">TILTCHECK BOOKMARK</p>
+    <h1>No extension. Still brakes.</h1>
+    <p class="cooldown-punch">One bookmark. Tap it on Stake or Stake.us and the tools load in that tab. Reload the page and they are gone. Tap it again.</p>
+    <p class="dash-note">Beta. Works on Stake.com and Stake.us only. Everywhere else it says so and does nothing.</p>
+
+    <h2 class="dash-heading">On a computer</h2>
+    <p class="dash-note">Show your bookmarks bar (Ctrl+Shift+B, or Cmd+Shift+B on a Mac), then drag this button onto it.</p>
+    <p class="bm-actions">
+      <a class="btn btn-primary bm-drag" id="bm-drag" draggable="true" href="${escapeHtml(url)}" title="Drag me to your bookmarks bar">TiltCheck</a>
+      <button type="button" class="btn btn-secondary" id="bm-copy">Copy code</button>
+    </p>
+    <p class="dash-note" id="bm-status" role="status" aria-live="polite"></p>
+    ${shot('desktop-drag', 'dragging the TiltCheck button to the bookmarks bar')}
+
+    <h2 class="dash-heading">On a phone (Chrome, Android or iPhone)</h2>
+    <ol class="cooldown-steps bm-steps">
+      <li>
+        <strong>Save any bookmark.</strong> This page works. Menu, then the star (Android) or Add to Bookmarks (iPhone). Name it <code>TiltCheck</code>.
+        ${shot('phone-step-1', 'saving a bookmark named TiltCheck')}
+      </li>
+      <li>
+        <strong>Swap its address for the code.</strong> Tap Copy code above. Open Bookmarks, edit the TiltCheck bookmark, clear the URL field, paste, save.
+        ${shot('phone-step-2', 'editing the bookmark URL and pasting the code')}
+      </li>
+      <li>
+        <strong>Use it on Stake.</strong> Open Stake or Stake.us, tap the address bar, type <code>TiltCheck</code>, and tap the bookmark in the list (not the search suggestion). A <em>TiltCheck is on</em> chip shows at the bottom left.
+        ${shot('phone-step-3', 'typing TiltCheck in the address bar on Stake and tapping the bookmark')}
+      </li>
+    </ol>
+
+    <h2 class="dash-heading">What it loads</h2>
+    <ul class="cooldown-steps">
+        ${toolList}
+    </ul>
+
+    <h2 class="dash-heading">Fine print</h2>
+    <ul class="cooldown-steps">
+      <li>Settings sit behind the Settings button on the chip. They save in that browser for that site, not on your <a href="${dirHref(depth, 'dashboard')}">dashboard</a>.</li>
+      <li>A reload turns it off. Every reload, tap the bookmark again. The chip tells you when it is on.</li>
+      <li>Slots run inside the game maker's own frame, so ClickCheck and the nudges cover Stake Originals. Nope List, Keep the Win and Win Skim work across the site.</li>
+      <li>Stake renames buttons whenever it likes. If a tool sits there doing nothing, say so in the <a href="${DISCORD_INVITE_URL}" target="_blank" rel="noopener noreferrer">Discord</a>.</li>
+      <li>Want it always on, no tapping? <a href="${href(depth, 'extension.html')}">The extension</a> does that.</li>
+    </ul>
+
+    <details class="bm-code">
+      <summary>See the code</summary>
+      <textarea id="bm-code" readonly rows="6" spellcheck="false">${escapeHtml(url)}</textarea>
+    </details>
+  </div>
+  <script>
+    (function () {
+      var drag = document.getElementById('bm-drag');
+      var copy = document.getElementById('bm-copy');
+      var status = document.getElementById('bm-status');
+      var code = document.getElementById('bm-code');
+      drag.addEventListener('click', function (e) {
+        e.preventDefault();
+        status.textContent = 'Drag it to your bookmarks bar. It only does something on Stake.';
+      });
+      function done(ok) {
+        status.textContent = ok ? 'Copied. Paste it into a bookmark URL.' : 'Copy blocked. Open "See the code" and copy it by hand.';
+      }
+      copy.addEventListener('click', function () {
+        var text = code.value;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { done(true); }, function () { fallback(); });
+        } else {
+          fallback();
+        }
+        function fallback() {
+          code.parentNode.open = true;
+          code.focus();
+          code.select();
+          var ok = false;
+          try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+          done(ok);
+        }
+      });
+    })();
+  </script>
+</main>`;
+
+  return shell({
+    title: 'Bookmark | TiltCheck',
+    description: 'TiltCheck tools on Stake and Stake.us with no extension. One bookmark, tap to load.',
+    depth,
+    current: 'bookmark',
     body: content,
   });
 }
@@ -2620,6 +2743,7 @@ function buildPagesSitemapXml() {
     { loc: `${SITE_URL}/tip/`, changefreq: 'weekly', priority: '0.8' },
     { loc: `${SITE_URL}/nudges/`, changefreq: 'weekly', priority: '0.7' },
     { loc: `${SITE_URL}/dashboard/`, changefreq: 'weekly', priority: '0.7' },
+    { loc: `${SITE_URL}/bookmark/`, changefreq: 'weekly', priority: '0.6' },
     { loc: `${SITE_URL}/privacy/`, changefreq: 'monthly', priority: '0.5' },
   ];
 
@@ -2771,6 +2895,10 @@ function run() {
   const dashboardDir = path.join(siteRoot, 'dashboard');
   fs.mkdirSync(dashboardDir, { recursive: true });
   fs.writeFileSync(path.join(dashboardDir, 'index.html'), buildDashboardPage());
+
+  const bookmarkDir = path.join(siteRoot, 'bookmark');
+  fs.mkdirSync(bookmarkDir, { recursive: true });
+  fs.writeFileSync(path.join(bookmarkDir, 'index.html'), buildBookmarkPage());
 
   const vaultDir = path.join(siteRoot, 'vault');
   fs.mkdirSync(vaultDir, { recursive: true });
