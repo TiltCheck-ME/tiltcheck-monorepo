@@ -1,0 +1,127 @@
+{
+  "_copyright": "Copyright (c) 2026 Jamie Vargas. All rights reserved.",
+  "_note": "Source for the casino scorecard on tiltcheck.me/casinos/#scorecard. Update checked, grades, or casinos here; scripts/convert-markdown.js renders it.",
+  "checked": "2026-12-26",
+  "grades": {
+    "red": "Red flag: receipts show unpaid or voided redemptions, blacklisting, or terms that bar US players",
+    "caution": "Caution: real operator, but caps, slow or unconfirmed payouts, or account-lock reports",
+    "ok": "OK: pays, sometimes slowly; mixed but normal complaint record",
+    "good": "Good: strong payout record and reviews"
+  },
+  "casinos": [
+    {
+      "name": "Mega Medusa",
+      "grade": "red",
+      "reason": "No license shown, operator unnamed, voided withdrawals, asked for a 'loyalty deposit' before payout",
+      "receipt": "https://lcb.org/casinos/mega-medusa-casino"
+    },
+    {
+      "name": "BankRolla",
+      "grade": "red",
+      "reason": "Blacklisted (SweepsGuard F). Redemptions held, then cancelled with 'resubmit'. 5 unresolved",
+      "receipt": "https://sweepsguard.com/casinos/bankrolla"
+    },
+    {
+      "name": "Acebet",
+      "grade": "red",
+      "reason": "Blacklisted (SweepsGuard F). 8 of 11 complaints unresolved. License covers .co/.com, not .cc",
+      "receipt": "https://sweepsguard.com/casinos/acebet"
+    },
+    {
+      "name": "Vegawin",
+      "grade": "red",
+      "reason": "Graded D and F. 5 of 14 complaints unresolved",
+      "receipt": "https://thesweepshub.com/sweepstakes-casinos/vegawin"
+    },
+    {
+      "name": "Winna",
+      "grade": "red",
+      "reason": "License is real, but its terms bar US players. US accounts risk withdrawal-only mode",
+      "receipt": "https://winna.com/"
+    },
+    {
+      "name": "Crownsy",
+      "grade": "caution",
+      "reason": "Grade D, no confirmed payouts yet",
+      "receipt": "https://sweepsguard.com/casinos/crownsy"
+    },
+    {
+      "name": "LuckXpress",
+      "grade": "caution",
+      "reason": "Grade D, $25 cap on redeeming free SC",
+      "receipt": "https://sweepsguard.com/casinos/luckxpress/complaints"
+    },
+    {
+      "name": "Sweepico",
+      "grade": "caution",
+      "reason": "Grade D, $25 cap, a test redemption went unpaid",
+      "receipt": "https://bonusbandit.win/trust-score/sweepico/"
+    },
+    {
+      "name": "FireSevens",
+      "grade": "caution",
+      "reason": "Grade D, same owner as Sweepico (UTech)",
+      "receipt": "https://sweepsguard.com/casinos/firesevens"
+    },
+    {
+      "name": "Cashoomo",
+      "grade": "caution",
+      "reason": "Grade D, slow redemptions, BBB complaints",
+      "receipt": "https://www.bbb.org/us/fl/brandon/profile/online-casino/cashomoo-0653-90459297"
+    },
+    {
+      "name": "Sidepot",
+      "grade": "caution",
+      "reason": "Grade D, new owner since Sep 2026",
+      "receipt": "https://sweepsguard.com/casinos/sidepot"
+    },
+    {
+      "name": "Spindoo",
+      "grade": "caution",
+      "reason": "Grade D, reports of accounts locked right after wins or redemptions",
+      "receipt": "https://sweepsguard.com/casinos/spindoo"
+    },
+    {
+      "name": "LoneStar",
+      "grade": "ok",
+      "reason": "Pays, but about 30 days",
+      "receipt": "https://sweepsguard.com/operators/realplay-tech"
+    },
+    {
+      "name": "RealPrize",
+      "grade": "ok",
+      "reason": "Pays slowly, Grade C",
+      "receipt": "https://sweepsguard.com/casinos/real-prize"
+    },
+    {
+      "name": "Legendz",
+      "grade": "ok",
+      "reason": "Mixed reviews, Trustpilot 3.5",
+      "receipt": "https://sweepstate.com/sweepstakes-casinos/legendz"
+    },
+    {
+      "name": "Win Bonanza",
+      "grade": "ok",
+      "reason": "Real operator (SGSE LLC), Grade C",
+      "receipt": "https://thesweepshub.com/sweepstakes-casinos/winbonanza"
+    },
+    {
+      "name": "WOW Vegas",
+      "grade": "ok",
+      "reason": "Pays in about 2 days. New operator since Dec 4 2026. IL and MD regulator letters",
+      "receipt": "https://sweepsguard.com/casinos/wow-vegas"
+    },
+    {
+      "name": "Joya",
+      "grade": "ok",
+      "reason": "Small cashouts fast. Kept $5,000 of a $7,500 win in one case",
+      "receipt": "https://sweepsguard.com/casinos/joya/complaints"
+    },
+    {
+      "name": "Lunaland",
+      "grade": "good",
+      "reason": "Grade A, Trustpilot 4.4",
+      "receipt": "https://sweepsguard.com/casinos/lunaland"
+    }
+  ]
+}

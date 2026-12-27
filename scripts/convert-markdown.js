@@ -1,4 +1,4 @@
-// © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-30
+// © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-12-26
 /**
  * © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-11-30
  *
@@ -903,6 +903,88 @@ const CASINO_ASK_SCRIPT = `<script>
 })();
 <\/script>`;
 
+/**
+ * Casino scorecard on /casinos/#scorecard: "Does this site pay?"
+ * Data lives in scripts/pages-assets/data/casino-scorecards.json so a grade change is a JSON edit.
+ * Receipts are third-party review and complaint pages. No affiliate or referral links, ever.
+ */
+const SCORECARD_GRADE_ORDER = ['red', 'caution', 'ok', 'good'];
+const SCORECARD_GRADE_LABEL = { red: 'Red flag', caution: 'Caution', ok: 'OK', good: 'Good' };
+
+function loadCasinoScorecards() {
+  const file = path.join(__dirname, 'pages-assets/data/casino-scorecards.json');
+  if (!fs.existsSync(file)) return null;
+  return JSON.parse(fs.readFileSync(file, 'utf8'));
+}
+
+function formatScorecardDate(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+  if (!m) return escapeHtml(iso || '');
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return `${months[Number(m[2]) - 1]} ${Number(m[3])}, ${m[1]}`;
+}
+
+function safeReceiptUrl(u) {
+  try {
+    const url = new URL(u);
+    return url.protocol === 'https:' ? url.href : '';
+  } catch {
+    return '';
+  }
+}
+
+function buildCasinoScorecard(data) {
+  if (!data || !Array.isArray(data.casinos) || !data.casinos.length) return '';
+  const grades = data.grades || {};
+  const checked = formatScorecardDate(data.checked);
+  const legend = SCORECARD_GRADE_ORDER.filter((g) => grades[g])
+    .map((g) => {
+      const text = String(grades[g]).replace(/^[^:]+:\s*/, '');
+      const textCap = text.charAt(0).toUpperCase() + text.slice(1);
+      return `<li class="scorecard-legend__item"><span class="scorecard-badge scorecard-badge--${g}">${escapeHtml(SCORECARD_GRADE_LABEL[g])}</span><span class="scorecard-legend__text">${escapeHtml(textCap)}</span></li>`;
+    })
+    .join('\n');
+
+  const groups = SCORECARD_GRADE_ORDER.map((g) => {
+    const rows = data.casinos.filter((c) => c.grade === g);
+    if (!rows.length) return '';
+    const items = rows
+      .map((c) => {
+        const receipt = safeReceiptUrl(c.receipt);
+        const link = receipt
+          ? `<a class="scorecard-row__receipt" href="${escapeHtml(receipt)}" target="_blank" rel="noopener noreferrer nofollow">Receipt<span class="sr-only"> for ${escapeHtml(c.name)} (opens in a new tab)</span></a>`
+          : '';
+        return `<li class="scorecard-row">
+          <div class="scorecard-row__head">
+            <h4 class="scorecard-row__name">${escapeHtml(c.name)}</h4>
+            <span class="scorecard-badge scorecard-badge--${g}">${escapeHtml(SCORECARD_GRADE_LABEL[g])}</span>
+          </div>
+          <p class="scorecard-row__reason">${escapeHtml(c.reason)}</p>
+          ${link}
+        </li>`;
+      })
+      .join('\n');
+    return `<div class="scorecard-group scorecard-group--${g}">
+        <h3 class="scorecard-group__title">${escapeHtml(SCORECARD_GRADE_LABEL[g])} <span class="scorecard-group__count">${rows.length}</span></h3>
+        <ul class="scorecard-list">${items}</ul>
+      </div>`;
+  }).join('\n');
+
+  return `<section class="public-page-section scorecard" id="scorecard" aria-labelledby="scorecard-title">
+    <div class="landing-shell">
+      <div class="public-page-section-heading">
+        <span class="brand-eyebrow">Scorecard</span>
+        <h2 class="public-page-section-heading__title" id="scorecard-title">Does this site pay?</h2>
+      </div>
+      <p class="scorecard__lede">Receipts or touch grass. Every grade links to the evidence.</p>
+      <p class="scorecard__checked">Last checked <time datetime="${escapeHtml(data.checked)}">${checked}</time> &middot; ${data.casinos.length} sweeps sites</p>
+      <ul class="scorecard-legend" aria-label="What the grades mean">${legend}</ul>
+      ${groups}
+      <p class="scorecard__disclaimer">Grades are TiltCheck's read of public third-party reviews and complaint records, not a guarantee. Sites change owners, terms, and habits. None of these sites is state-licensed. Sweepstakes legality varies by state, so check yours first; Florida players especially. TiltCheck takes no affiliate money.</p>
+    </div>
+  </section>`;
+}
+
 function buildCasinosPage(casinos) {
   const auditedCasinos = casinos.filter((c) => Boolean(c.audited));
   const categories = [...new Set(auditedCasinos.map((c) => c.category))].sort();
@@ -957,9 +1039,10 @@ function buildCasinosPage(casinos) {
     eyebrow: 'TrustCheck',
     title: 'Audit the operator. Read the receipts.',
     lede: 'Before you deposit, check who you are playing. TrustCheck audits ' + auditedCasinos.length + ' operators with letter grades, verified RTP data, regulatory licenses, and documented red flags.',
-    actionsHtml: '<a class="btn btn-primary" href="' + href('docs', 'index.html') + '">Back home</a>',
+    actionsHtml: '<a class="btn btn-primary" href="#scorecard">Does it pay?</a><a class="btn btn-secondary" href="' + href('docs', 'index.html') + '">Back home</a>',
   })}
 <main class="product-main">
+  ${buildCasinoScorecard(loadCasinoScorecards())}
   ${buildCasinoAsk()}
   ${buildAuditedShowcase(auditedCasinos, `      <div class="casino-toolbar">
         <label class="casino-search">
@@ -2739,6 +2822,10 @@ function run() {
   const casinosDir = path.join(siteRoot, 'casinos');
   fs.mkdirSync(casinosDir, { recursive: true });
   fs.writeFileSync(path.join(casinosDir, 'index.html'), buildCasinosPage(casinos));
+  const scorecardSrc = path.join(__dirname, 'pages-assets/data/casino-scorecards.json');
+  if (fs.existsSync(scorecardSrc)) {
+    fs.copyFileSync(scorecardSrc, path.join(casinosDir, 'scorecards.json'));
+  }
   const cooldownDir = path.join(siteRoot, 'cooldown');
   fs.mkdirSync(cooldownDir, { recursive: true });
   fs.writeFileSync(path.join(cooldownDir, 'index.html'), buildCooldownPage());

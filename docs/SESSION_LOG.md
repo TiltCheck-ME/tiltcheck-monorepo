@@ -1,6 +1,14 @@
-<!-- © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-12-17 -->
+<!-- © 2024–2026 TiltCheck Ecosystem. All Rights Reserved. Last Updated: 2026-12-26 -->
 
 # Session Log
+
+## 2026-12-26 — feat(pages): casino scorecard "Does this site pay?" on /casinos/ (draft PR, feat/casino-scorecards)
+
+- New section at the top of `/casinos/` (`#scorecard`), above the Ask box. 19 sweeps sites graded Red flag / Caution / OK / Good, each with a one-line reason and a Receipt link to the third-party review or complaint page. Legend comes from the JSON grades. Last checked Dec 26, 2026.
+- Data: `scripts/pages-assets/data/casino-scorecards.json` (edit this to change a grade; it sits under the existing `scripts/pages-assets/**` Pages trigger). Rendered by `buildCasinoScorecard` in `scripts/convert-markdown.js`; the raw JSON is also published at `/casinos/scorecards.json`. Styles in `scripts/pages-assets/styles/base.css` (`.scorecard*`).
+- Receipt links: https only, `target="_blank" rel="noopener noreferrer nofollow"`. No affiliate links, referral params, or sign-up links.
+- Disclaimer: TiltCheck's read of public third-party reviews and complaint records, not a guarantee; none of the sites is state-licensed; sweeps legality varies by state (Florida especially); no affiliate money.
+- Hero gets a "Does it pay?" jump button. No other route changes. Not merged; merging main deploys tiltcheck.me.
 
 ## 2026-12-17 — fix(extension): per-tile game matching on Stake; one-screen setup (draft PR)
 
